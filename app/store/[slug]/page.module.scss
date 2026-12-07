@@ -1,0 +1,39 @@
+@use "../../../styles/variables" as *;
+
+.storeheader {
+  display: flex;
+  flex-direction: column;
+
+  .logo {
+  }
+
+  .storetitle {
+    margin: $space-1;
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    align-items: center;
+    gap: $space-2;
+  }
+  .initial {
+    background: $accent;
+    padding: 5px 15px;
+    border-radius: 50%;
+    a {
+      text-decoration: none;
+      color: $card;
+    }
+  }
+  .storename {
+    a {
+      text-decoration: none;
+      color: $accent;
+    }
+  }
+
+  .pragraph {
+    font-size: 10px;
+    font-weight: 700;
+    margin: auto 0;
+  }
+}

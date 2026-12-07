@@ -1,0 +1,12 @@
+@use "../../../styles/variables" as *;
+.button {
+  display: inline-flex;
+  text-align: center;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: $radius-control;
+  justify-content: center;
+  font-weight: 600;
+  padding: 10px 16px;
+  font-size: 14px;
+}

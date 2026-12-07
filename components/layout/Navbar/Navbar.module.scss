@@ -1,0 +1,11 @@
+@use "../../../styles/variables" as *;
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  padding: $space-3 $space-4;
+}

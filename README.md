@@ -34,3 +34,26 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+storely/
+
+├── app/ (routes only: what URLs exist)
+│ ├── layout.js
+│ ├── page.js (homepage)
+│ ├── store/[slug]/page.js (buyer store page)
+│ ├── cart/page.js
+│ ├── dashboard/ (seller area, later)
+│ └── api/ (backend routes, later)
+├── components/
+│ ├── ui/ (reusable everywhere: Button, Input, Badge, Card)
+│ ├── layout/ (Navbar, Footer, SellerTabBar, Logo)
+│ ├── home/ (homepage sections: Hero, HowItWorks, Pricing)
+│ ├── store/ (StoreHeader, ProductCard, ReviewCard)
+│ └── cart/ (CartItem, OrderSummary)
+├── styles/
+│ ├── \_variables.scss (colors, spacing, radius, font sizes)
+│ ├── \_mixins.scss (reusable Sass snippets)
+│ └── globals.scss (resets and base styles)
+├── data/
+│ └── store.js (fake data for now)
+├── lib/ (helper functions: formatPrice, buildWhatsAppLink)
+└── public/ (logo files, images)

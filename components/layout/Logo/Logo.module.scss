@@ -1,0 +1,13 @@
+@use "../../../styles/variables" as *;
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  .text {
+    font-size: 22px;
+    font-weight: 600;
+    color: $text;
+    letter-spacing: -0.02em;
+  }
+}
