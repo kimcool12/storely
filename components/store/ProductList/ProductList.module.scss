@@ -1,0 +1,26 @@
+@use "../../../styles/variables" as *;
+
+.chips {
+  display: flex;
+  gap: $space-2;
+  flex-wrap: wrap;
+  margin: 0 $space-3;
+}
+
+.chip {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  font-family: inherit;
+  color: $text;
+  padding: $space-2 $space-4;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chipActive {
+  background: $accent;
+  color: $text-on-accent;
+  border: 1px solid $accent;
+}
