@@ -11,9 +11,9 @@ export const store = {
     onTime: 98,
   },
   products: [
-    { id: 1, name: "Black Shirt", prices: 10000, category: "Shirts" },
-    { id: 2, name: "Blue Cap", prices: 3000, category: "Caps" },
+    { id: 1, name: "Black Shirt", price: 10000, category: "Shirts" },
+    { id: 2, name: "Blue Cap", price: 3000, category: "Caps" },
     { id: 3, name: "White Sneakers", price: 18500, category: "Shoes" },
-    { id: 4, name: "Ankara Shirt", prices: 12000, category: "Shirts" },
+    { id: 4, name: "Ankara Shirt", price: 12000, category: "Shirts" },
   ],
 };

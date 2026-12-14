@@ -24,3 +24,10 @@
   color: $text-on-accent;
   border: 1px solid $accent;
 }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-3;
+  margin: $space-3;
+}
