@@ -1,0 +1,103 @@
+@use "../../styles/variables" as *;
+
+.page {
+  padding: $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  color: $text;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.card {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  padding: $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.cardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}
+
+.empty {
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  background: $photo-placeholder;
+  border-radius: $radius-control;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.stepButton {
+  width: 28px;
+  height: 28px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: $radius-control;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.qty {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}
+
+.linePrice {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}

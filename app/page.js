@@ -4,6 +4,7 @@ export default function Home() {
   return (
     <div>
       <Navbar />
+      <p>Landing page coming soon</p>
     </div>
   );
 }

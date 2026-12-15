@@ -49,3 +49,32 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepButton {
+  width: 28px;
+  height: 28px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: $radius-control;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.qty {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}

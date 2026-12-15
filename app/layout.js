@@ -1,5 +1,7 @@
 import { Inter } from "next/font/google";
 import "../styles/globals.scss";
+import Navbar from "@/components/layout/Navbar/Navbar";
+import { CartProvider } from "@/components/cart/CartProvider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -13,8 +15,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} `}>
-      <body>{children}</body>
+    <html lang="en" className={inter.variable}>
+      <body>
+        <CartProvider>{children}</CartProvider>
+      </body>
     </html>
   );
 }
