@@ -24,7 +24,23 @@
   color: $text-on-accent;
   border: 1px solid $accent;
 }
-
+.storehead {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  align-items: center;
+}
+.heading {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text;
+  margin: $space-4 $space-3 0;
+}
+.cartCount {
+  font-size: 13px;
+  color: $secondary-text;
+  margin: $space-2 $space-3 0;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

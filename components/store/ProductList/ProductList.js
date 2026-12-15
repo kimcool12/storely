@@ -5,6 +5,7 @@ import ProductCard from "../ProductCard/ProductCard";
 
 export default function ProductList({ products }) {
   const [active, setActive] = useState("All");
+  const [cart, setCart] = useState([]);
   const categories = [
     "All",
     ...new Set(products.map((product) => product.category)),
@@ -13,6 +14,10 @@ export default function ProductList({ products }) {
     active === "All"
       ? products
       : products.filter((product) => product.category === active);
+
+  function addToCart(product) {
+    setCart([...cart, product]);
+  }
 
   return (
     <div>
@@ -27,13 +32,17 @@ export default function ProductList({ products }) {
           </button>
         ))}
       </div>
-
+      <div className={styles.storehead}>
+        <h2 className={styles.heading}>Products</h2>
+        <p className={styles.cartCount}>Cart: {cart.length}</p>
+      </div>
       <div className={styles.grid}>
         {visibleProducts.map((product) => (
           <ProductCard
             key={product.id}
             name={product.name}
             price={product.price}
+            onAdd={() => addToCart(product)}
           />
         ))}
       </div>
