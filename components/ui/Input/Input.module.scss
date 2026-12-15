@@ -1,0 +1,33 @@
+@use "../../../styles/variables" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: $secondary-text;
+}
+
+.input {
+  height: 43px;
+  padding: 0 15px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-control;
+  font-family: inherit;
+  font-size: 14px;
+  color: $text;
+
+  &::placeholder {
+    color: $secondary-text;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $accent;
+  }
+}

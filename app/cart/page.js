@@ -1,11 +1,31 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
+import Input from "@/components/ui/Input/Input";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/formatPrice";
 import styles from "./page.module.scss";
 
+const paymentOptions = [
+  {
+    id: "delivery",
+    title: "Pay on delivery",
+    detail: "Pay the seller when your order arrives.",
+  },
+  {
+    id: "transfer",
+    title: "Pay before delivery",
+    detail:
+      "Pay by bank transfer. The seller sends their account details on WhatsApp.",
+  },
+];
+
 export default function CartPage() {
   const { cart, updateQty, total } = useCart();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [payment, setPayment] = useState("delivery");
 
   return (
     <main className={styles.page}>
@@ -63,6 +83,51 @@ export default function CartPage() {
             </div>
           ))
         )}
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Your details</h2>
+        <Input
+          label="Full name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Your name"
+        />
+        <Input
+          label="Phone number"
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="0803 000 0000"
+        />
+        <Input
+          label="Delivery address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="Street, area, city"
+        />
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Payment</h2>
+        {paymentOptions.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={payment === option.id}
+            onClick={() => setPayment(option.id)}
+            className={`${styles.option} ${payment === option.id ? styles.optionSelected : ""}`}
+          >
+            <span className={styles.radio}>
+              {payment === option.id && <span className={styles.dot} />}
+            </span>
+            <span className={styles.optionText}>
+              <span className={styles.optionTitle}>{option.title}</span>
+              <span className={styles.optionDetail}>{option.detail}</span>
+            </span>
+          </button>
+        ))}
       </section>
 
       {cart.length > 0 && <p>Total: {formatPrice(total)}</p>}
