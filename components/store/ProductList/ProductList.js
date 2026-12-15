@@ -2,6 +2,7 @@
 import { useState } from "react";
 import styles from "./ProductList.module.scss";
 import ProductCard from "../ProductCard/ProductCard";
+import { formatPrice } from "@/lib/formatPrice";
 
 export default function ProductList({ products }) {
   const [active, setActive] = useState("All");
@@ -18,7 +19,7 @@ export default function ProductList({ products }) {
   function addToCart(product) {
     setCart([...cart, product]);
   }
-
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
   return (
     <div>
       <div className={styles.chips}>
@@ -34,7 +35,9 @@ export default function ProductList({ products }) {
       </div>
       <div className={styles.storehead}>
         <h2 className={styles.heading}>Products</h2>
-        <p className={styles.cartCount}>Cart: {cart.length}</p>
+        <p className={styles.cartCount}>
+          Cart: {cart.length} . {formatPrice(total)}
+        </p>
       </div>
       <div className={styles.grid}>
         {visibleProducts.map((product) => (
