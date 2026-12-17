@@ -1,5 +1,4 @@
-@use "../../styles/variables" as *;
-
+@use "../../../styles/variables" as *;
 .page {
   padding: $space-4;
   display: flex;
@@ -158,4 +157,73 @@
 .optionDetail {
   font-size: 12px;
   color: $secondary-text;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rowLabel {
+  font-size: 14px;
+  color: $secondary-text;
+}
+
+.rowValue {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text;
+}
+
+.divider {
+  height: 1px;
+  background: $border;
+}
+
+.totalLabel {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text;
+}
+
+.totalValue {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text;
+}
+
+.bubble {
+  background: $accent-tint;
+  border-radius: $radius-control;
+  padding: $space-3;
+}
+
+.message {
+  font-size: 13px;
+  color: $text;
+  white-space: pre-wrap;
+}
+
+.sendButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: $radius-control;
+  font-size: 15px;
+  font-weight: 600;
+
+  &[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.hint {
+  font-size: 12px;
+  color: $secondary-text;
+  text-align: center;
 }

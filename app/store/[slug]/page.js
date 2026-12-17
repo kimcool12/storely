@@ -1,8 +1,15 @@
-import { store } from "../../../data/store";
+import { notFound } from "next/navigation";
+import { getStoreBySlug } from "@/data/store";
 import style from "./page.module.scss";
 import ProductList from "@/components/store/ProductList/ProductList";
+import ReviewCard from "@/components/store/ReviewCard/ReviewCard";
 
-export default function StorePage() {
+export default async function StorePage({ params }) {
+  const { slug } = await params;
+  const store = getStoreBySlug(slug);
+
+  if (!store) notFound();
+
   const initial = store.name?.trim().slice(0, 1).toUpperCase() || "";
   const statItems = [
     { label: "Orders", value: store.stats.orders },
@@ -40,7 +47,19 @@ export default function StorePage() {
           Pay on delivery available. Your order opens in the seller’s WhatsApp.
         </div>
       </div>
-      <ProductList products={store.products} />
+      <ProductList products={store.products} storeSlug={store.slug} />
+      <section className={style.reviews}>
+        <h2 className={style.reviewsTitle}>Verified reviews</h2>
+        {store.reviews.map((review) => (
+          <ReviewCard
+            key={review.id}
+            name={review.name}
+            rating={review.rating}
+            text={review.text}
+            verified={review.verified}
+          />
+        ))}
+      </section>
     </main>
   );
 }

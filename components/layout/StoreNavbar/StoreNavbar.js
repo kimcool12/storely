@@ -1,16 +1,23 @@
 "use client";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import Logo from "@/components/layout/Logo/Logo";
 import { useCart } from "@/components/cart/CartProvider";
 import styles from "./StoreNavbar.module.scss";
 
 export default function StoreNavbar() {
-  const { count } = useCart();
+  const { slug } = useParams();
+  const { getCount } = useCart();
+  const count = getCount(slug);
 
   return (
     <header className={styles.navbar}>
       <Logo />
-      <Link href="/cart" className={styles.cartButton} aria-label="Open cart">
+      <Link
+        href={`/cart/${slug}`}
+        className={styles.cartButton}
+        aria-label="Open cart"
+      >
         <svg
           width="24"
           height="24"

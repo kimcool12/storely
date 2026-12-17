@@ -1,0 +1,41 @@
+@use "../../../styles/variables" as *;
+
+.bar {
+  position: fixed;
+  left: $space-3;
+  right: $space-3;
+  bottom: $space-3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+}
+
+.detail {
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.total {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 41px;
+  padding: 0 $space-4;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: $radius-control;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}

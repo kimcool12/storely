@@ -16,4 +16,63 @@ export const store = {
     { id: 3, name: "White Sneakers", price: 18500, category: "Shoes" },
     { id: 4, name: "Ankara Shirt", price: 12000, category: "Shirts" },
   ],
+
+  reviews: [
+    {
+      id: 1,
+      name: "Chioma O.",
+      rating: 5,
+      text: "Fast delivery and the shirt fits perfectly. Paid when it arrived.",
+      verified: true,
+    },
+    {
+      id: 2,
+      name: "Tunde A.",
+      rating: 4,
+      text: "Good quality. The seller replied quickly on WhatsApp.",
+      verified: true,
+    },
+  ],
 };
+
+export const secondStore = {
+  name: "Tunde's Gadgets",
+  slug: "tundes-gadgets",
+  location: "Ibadan",
+  verified: false,
+  whatsappNumber: "2348031111111",
+  deliveryFee: 2000,
+  stats: {
+    orders: 12,
+    rating: 4.2,
+    onTime: 90,
+  },
+  products: [
+    { id: 1, name: "Phone Case", price: 2500, category: "Accessories" },
+    { id: 2, name: "Power Bank", price: 15000, category: "Accessories" },
+    { id: 3, name: "Earbuds", price: 9000, category: "Audio" },
+  ],
+  reviews: [
+    {
+      id: 1,
+      name: "Seun K.",
+      rating: 4,
+      text: "Good power bank. Arrived the same day.",
+      verified: false,
+    },
+
+    {
+      id: 2,
+      name: "Seun K.",
+      rating: 5,
+      text: "Good power bank. Arrived the same day.",
+      verified: false,
+    },
+  ],
+};
+
+const stores = [store, secondStore];
+
+export function getStoreBySlug(slug) {
+  return stores.find((s) => s.slug === slug);
+}

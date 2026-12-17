@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import Input from "@/components/ui/Input/Input";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/formatPrice";
 import styles from "./page.module.scss";
+import { getStoreBySlug } from "@/data/store";
+import { buildOrderMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 
 const paymentOptions = [
   {
@@ -21,16 +24,46 @@ const paymentOptions = [
 ];
 
 export default function CartPage() {
-  const { cart, updateQty, total } = useCart();
+  const { slug } = useParams();
+  const store = getStoreBySlug(slug);
+  const deliveryFee = store?.deliveryFee ?? 0;
+  const backHref = `/store/${slug}`;
+
+  const { getCart, updateQty, clearCart, getTotal } = useCart();
+  const cart = getCart(slug);
+  const total = getTotal(slug);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [payment, setPayment] = useState("delivery");
 
+  const grandTotal = total + deliveryFee;
+
+  const isComplete =
+    name.trim() !== "" && phone.trim() !== "" && address.trim() !== "";
+
+  const paymentTitle = paymentOptions.find((o) => o.id === payment).title;
+
+  const message = buildOrderMessage({
+    storeName: store?.name ?? "the seller",
+    cart,
+    subtotal: total,
+    deliveryFee,
+    grandTotal,
+    name,
+    phone,
+    address,
+    paymentTitle,
+  });
+
+  const whatsappLink = store
+    ? buildWhatsAppLink(store.whatsappNumber, message)
+    : undefined;
+
   return (
     <main className={styles.page}>
       <div className={styles.topbar}>
-        <Link href="/store/adas-fashion-hub" aria-label="Back to store">
+        <Link href={backHref} aria-label="Back to store">
           <svg
             width="24"
             height="24"
@@ -51,7 +84,10 @@ export default function CartPage() {
         <h2 className={styles.cardTitle}>Items</h2>
 
         {cart.length === 0 ? (
-          <p className={styles.empty}>Your cart is empty.</p>
+          <>
+            <p className={styles.empty}>Your cart is empty.</p>
+            <Link href={backHref}>Browse products</Link>
+          </>
         ) : (
           cart.map((item) => (
             <div key={item.id} className={styles.item}>
@@ -61,7 +97,7 @@ export default function CartPage() {
                 <div className={styles.stepper}>
                   <button
                     className={styles.stepButton}
-                    onClick={() => updateQty(item.id, -1)}
+                    onClick={() => updateQty(slug, item.id, -1)}
                     disabled={item.qty === 1}
                     aria-label="Decrease quantity"
                   >
@@ -70,7 +106,7 @@ export default function CartPage() {
                   <span className={styles.qty}>{item.qty}</span>
                   <button
                     className={styles.stepButton}
-                    onClick={() => updateQty(item.id, 1)}
+                    onClick={() => updateQty(slug, item.id, 1)}
                     aria-label="Increase quantity"
                   >
                     +
@@ -130,7 +166,55 @@ export default function CartPage() {
         ))}
       </section>
 
-      {cart.length > 0 && <p>Total: {formatPrice(total)}</p>}
+      {cart.length > 0 && (
+        <section className={styles.card}>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>Subtotal</span>
+            <span className={styles.rowValue}>{formatPrice(total)}</span>
+          </div>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>Delivery</span>
+            <span className={styles.rowValue}>{formatPrice(deliveryFee)}</span>
+          </div>
+          <div className={styles.divider} />
+          <div className={styles.row}>
+            <span className={styles.totalLabel}>Total</span>
+            <span className={styles.totalValue}>{formatPrice(grandTotal)}</span>
+          </div>
+        </section>
+      )}
+
+      {cart.length > 0 && (
+        <>
+          <section className={styles.card}>
+            <h2 className={styles.cardTitle}>
+              Message the seller will receive
+            </h2>
+            <div className={styles.bubble}>
+              <p className={styles.message}>{message}</p>
+            </div>
+          </section>
+
+          <a
+            className={styles.sendButton}
+            href={isComplete ? whatsappLink : undefined}
+            aria-disabled={!isComplete}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              if (isComplete) setTimeout(() => clearCart(slug), 300);
+            }}
+          >
+            Send order on WhatsApp
+          </a>
+
+          {!isComplete && (
+            <p className={styles.hint}>
+              Fill in your name, phone number and address to send your order.
+            </p>
+          )}
+        </>
+      )}
     </main>
   );
 }

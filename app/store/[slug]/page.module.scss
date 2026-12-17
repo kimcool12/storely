@@ -90,3 +90,23 @@
     font-weight: 500;
   }
 }
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: $space-4 $space-3;
+}
+
+.reviewsTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text;
+}
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: $space-4 $space-3 96px;
+}

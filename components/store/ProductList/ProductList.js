@@ -5,9 +5,11 @@ import styles from "./ProductList.module.scss";
 import ProductCard from "../ProductCard/ProductCard";
 import { formatPrice } from "@/lib/formatPrice";
 
-export default function ProductList({ products }) {
+export default function ProductList({ products, storeSlug }) {
   const [active, setActive] = useState("All");
-  const { addToCart, total, count } = useCart();
+  const { addToCart, getTotal, getCount } = useCart();
+  const total = getTotal(storeSlug);
+  const count = getCount(storeSlug);
   const categories = [
     "All",
     ...new Set(products.map((product) => product.category)),
@@ -42,7 +44,7 @@ export default function ProductList({ products }) {
             key={product.id}
             name={product.name}
             price={product.price}
-            onAdd={(qty) => addToCart(product, qty)}
+            onAdd={(qty) => addToCart(product, qty, storeSlug)}
           />
         ))}
       </div>
