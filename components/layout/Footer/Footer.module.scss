@@ -1,0 +1,33 @@
+@use "../../../styles/variables" as *;
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 32px max(16px, calc((100% - 560px) / 2));
+  background: $dark;
+}
+
+.tagline {
+  font-size: 14px;
+  line-height: 20px;
+  color: $on-dark-muted;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.link {
+  font-size: 13px;
+  font-weight: 500;
+  color: $text-on-accent;
+}
+
+.copyright {
+  font-size: 12px;
+  color: $on-dark-muted;
+}

@@ -12,6 +12,7 @@ export function CartProvider({ children }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setCarts(JSON.parse(saved));
     } catch {}
     setLoaded(true);
@@ -50,10 +51,10 @@ export function CartProvider({ children }) {
   }
 
   function clearCart(slug) {
-    const { [slug]: removed, ...rest } = carts;
+    const rest = { ...carts };
+    delete rest[slug];
     setCarts(rest);
   }
-
   function getTotal(slug) {
     return getCart(slug).reduce((sum, item) => sum + item.price * item.qty, 0);
   }
