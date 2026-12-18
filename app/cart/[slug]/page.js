@@ -1,12 +1,12 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Input from "@/components/ui/Input/Input";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/formatPrice";
 import styles from "./page.module.scss";
-import { getStoreBySlug } from "@/data/store";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { buildOrderMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 
 const paymentOptions = [
@@ -25,8 +25,27 @@ const paymentOptions = [
 
 export default function CartPage() {
   const { slug } = useParams();
-  const store = getStoreBySlug(slug);
-  const deliveryFee = store?.deliveryFee ?? 0;
+  const [supabase] = useState(() => createClient());
+  const [store, setStore] = useState(null);
+  const [placing, setPlacing] = useState(false);
+  const [orderError, setOrderError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .from("stores")
+      .select("name, slug, whatsapp_number, delivery_fee")
+      .eq("slug", slug)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setStore(data);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, supabase]);
+  const deliveryFee = store?.delivery_fee ?? 0;
+
   const backHref = `/store/${slug}`;
 
   const { getCart, updateQty, clearCart, getTotal } = useCart();
@@ -57,8 +76,61 @@ export default function CartPage() {
   });
 
   const whatsappLink = store
-    ? buildWhatsAppLink(store.whatsappNumber, message)
+    ? buildWhatsAppLink(store.whatsapp_number, message)
     : undefined;
+
+  async function placeOrder() {
+    if (!isComplete || placing || !store || cart.length === 0) return;
+
+    setPlacing(true);
+    setOrderError("");
+
+    const tab = window.open("about:blank", "_blank");
+
+    const { data: orderNumber, error } = await supabase.rpc("place_order", {
+      p_store_slug: slug,
+      p_buyer_name: name.trim(),
+      p_buyer_phone: phone.trim(),
+      p_buyer_address: address.trim(),
+      p_payment: payment,
+      p_items: cart.map((item) => ({ product_id: item.id, qty: item.qty })),
+    });
+
+    if (error) {
+      tab?.close();
+      setPlacing(false);
+      if (error.message.includes("store_inactive")) {
+        setOrderError("This store isn’t taking orders right now.");
+      } else if (error.message.includes("No valid items")) {
+        clearCart(slug);
+        setOrderError(
+          "Some items in your cart are no longer available, so we emptied it. Please add your items again.",
+        );
+      } else {
+        setOrderError("We couldn’t send your order. Please try again.");
+      }
+      return;
+    }
+    const finalMessage = buildOrderMessage({
+      storeName: store.name,
+      orderNumber,
+      cart,
+      subtotal: total,
+      deliveryFee,
+      grandTotal,
+      name,
+      phone,
+      address,
+      paymentTitle,
+    });
+    const link = buildWhatsAppLink(store.whatsapp_number, finalMessage);
+
+    if (tab) tab.location.href = link;
+    else window.location.href = link;
+
+    clearCart(slug);
+    setPlacing(false);
+  }
 
   return (
     <main className={styles.page}>
@@ -195,18 +267,21 @@ export default function CartPage() {
             </div>
           </section>
 
-          <a
+          <button
+            type="button"
             className={styles.sendButton}
-            href={isComplete ? whatsappLink : undefined}
-            aria-disabled={!isComplete}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              if (isComplete) setTimeout(() => clearCart(slug), 300);
-            }}
+            onClick={placeOrder}
+            disabled={!isComplete || placing}
+            aria-disabled={!isComplete || placing}
           >
-            Send order on WhatsApp
-          </a>
+            {placing ? "Sending your order..." : "Send order on WhatsApp"}
+          </button>
+
+          {orderError && (
+            <p className={styles.orderError} role="alert">
+              {orderError}
+            </p>
+          )}
 
           {!isComplete && (
             <p className={styles.hint}>

@@ -1,217 +1,95 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import Button from "@/components/ui/Button/Button";
-import Icon from "@/components/ui/Icon/Icon";
-import OrderCard from "@/components/dashboard/OrderCard";
-import { seller, sellerStores, initialOrders } from "@/data/dashboard";
-import styles from "./page.module.scss";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import DashboardView from "./DashboardView";
 
-const SITE = "storely.com";
+export default async function DashboardPage() {
+  await connection();
+  const supabase = await createClient();
 
-export default function DashboardPage() {
-  const [orders, setOrders] = useState(initialOrders);
-  const [filter, setFilter] = useState("all");
-  const [linkSlug, setLinkSlug] = useState(sellerStores[0].slug);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const switcherRef = useRef(null);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
-  const firstName = seller.name.split(" ")[0];
-  const linkStore = sellerStores.find((s) => s.slug === linkSlug);
+  const [{ data: profile }, { data: storeRows }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("stores")
+      .select("id, name, slug")
+      .eq("owner_id", user.id)
+      .order("created_at"),
+  ]);
 
-  const newCount = orders.filter((o) => o.status === "new").length;
-  const deliveredCount =
-    sellerStores.reduce((sum, s) => sum + s.deliveredBefore, 0) +
-    orders.filter((o) => o.status === "delivered").length;
+  const stores = storeRows ?? [];
+  const storeIds = stores.map((s) => s.id);
 
-  const visibleOrders =
-    filter === "all" ? orders : orders.filter((o) => o.storeSlug === filter);
+  const accessList = await Promise.all(
+    stores.map((s) => supabase.rpc("store_access", { p_store_id: s.id })),
+  );
+  const storesWithAccess = stores.map((s, i) => ({
+    name: s.name,
+    slug: s.slug,
+    active: accessList[i].data?.[0]?.active ?? true,
+  }));
 
-  const storeName = (slug) => sellerStores.find((s) => s.slug === slug)?.name;
+  let orders = [];
+  let deliveredTotal = 0;
+  let rating = null;
 
-  // close the store menu on outside click or Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onDown(e) {
-      if (!switcherRef.current?.contains(e.target)) setMenuOpen(false);
+  if (storeIds.length > 0) {
+    const [{ data: orderRows }, { count }, { data: reviewRows }] =
+      await Promise.all([
+        supabase
+          .from("orders")
+          .select(
+            "id, order_number, store_id, buyer_name, total, status, created_at, order_items(name, qty)",
+          )
+          .in("store_id", storeIds)
+          .order("created_at", { ascending: false })
+          .limit(30),
+        supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .in("store_id", storeIds)
+          .eq("status", "delivered"),
+        supabase.from("reviews").select("rating").in("store_id", storeIds),
+      ]);
+
+    const slugById = Object.fromEntries(stores.map((s) => [s.id, s.slug]));
+
+    orders = (orderRows ?? []).map((o) => ({
+      id: o.id,
+      number: o.order_number,
+      storeSlug: slugById[o.store_id],
+      createdAt: o.created_at,
+      buyer: o.buyer_name,
+      items: o.order_items,
+      total: o.total,
+      status: o.status,
+    }));
+
+    deliveredTotal = count ?? 0;
+
+    if (reviewRows?.length) {
+      const sum = reviewRows.reduce((s, r) => s + r.rating, 0);
+      rating = Math.round((sum / reviewRows.length) * 10) / 10;
     }
-    function onKey(e) {
-      if (e.key === "Escape") setMenuOpen(false);
-    }
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menuOpen]);
-
-  function setStatus(id, status) {
-    // Supabase will save this later
-    setOrders((current) =>
-      current.map((o) => (o.id === id ? { ...o, status } : o)),
-    );
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}/store/${linkStore.slug}`,
-      );
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
-  }
-
-  async function shareLink() {
-    const url = `${window.location.origin}/store/${linkStore.slug}`;
-    const text = `Shop at ${linkStore.name} on Storely`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: linkStore.name, text, url });
-      } catch {}
-      return;
-    }
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-  }
+  const name = profile?.full_name?.trim() || user.email.split("@")[0];
 
   return (
-    <>
-      <header className={styles.header}>
-        <div className={styles.avatar}>{firstName[0]}</div>
-        <div className={styles.greeting}>
-          <h1 className={styles.hello}>Hi, {firstName}</h1>
-          <p className={styles.count}>
-            You have {sellerStores.length}{" "}
-            {sellerStores.length === 1 ? "store" : "stores"}
-          </p>
-        </div>
-        <Button href="/dashboard/new-store" size="compact" variant="secondary">
-          + New store
-        </Button>
-      </header>
-
-      <section className={styles.linkCard}>
-        <div className={styles.linkTop}>
-          <p className={styles.linkLabel}>Store link</p>
-
-          <div className={styles.switcher} ref={switcherRef}>
-            <button
-              type="button"
-              className={styles.switcherButton}
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-haspopup="listbox"
-              aria-expanded={menuOpen}
-            >
-              <span>{linkStore.name}</span>
-              <span
-                className={`${styles.chevron} ${menuOpen ? styles.chevronOpen : ""}`}
-              >
-                <Icon name="down" size={14} />
-              </span>
-            </button>
-
-            <ul
-              className={`${styles.menu} ${menuOpen ? styles.menuOpen : ""}`}
-              role="listbox"
-            >
-              {sellerStores.map((s) => (
-                <li key={s.slug}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={s.slug === linkSlug}
-                    className={`${styles.menuItem} ${s.slug === linkSlug ? styles.menuItemActive : ""}`}
-                    onClick={() => {
-                      setLinkSlug(s.slug);
-                      setMenuOpen(false);
-                    }}
-                  >
-                    {s.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <p className={styles.link}>
-          {SITE}/store/{linkStore.slug}
-        </p>
-
-        <div className={styles.linkActions}>
-          <Button size="compact" onClick={copyLink}>
-            {copied ? "Copied" : "Copy link"}
-          </Button>
-          <Button size="compact" variant="secondary" onClick={shareLink}>
-            Share
-          </Button>
-        </div>
-      </section>
-
-      <p className={styles.caption}>Across all your stores</p>
-      <div className={styles.stats}>
-        <div className={`${styles.stat} ${styles.statNew}`}>
-          <p className={styles.statValue}>{newCount}</p>
-          <p className={styles.statLabel}>New orders</p>
-        </div>
-        <div className={styles.stat}>
-          <p className={styles.statValue}>{deliveredCount}</p>
-          <p className={styles.statLabel}>Delivered</p>
-        </div>
-        <div className={styles.stat}>
-          <p className={styles.statValue}>{seller.rating} / 5</p>
-          <p className={styles.statLabel}>Rating</p>
-        </div>
-      </div>
-
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Recent orders</h2>
-        <Link href="/dashboard/orders" className={styles.viewAll}>
-          View all
-        </Link>
-      </div>
-
-      <div
-        className={styles.filter}
-        role="radiogroup"
-        aria-label="Filter orders"
-      >
-        {[{ slug: "all", name: "All stores" }, ...sellerStores].map((s) => (
-          <button
-            key={s.slug}
-            type="button"
-            role="radio"
-            aria-checked={filter === s.slug}
-            onClick={() => setFilter(s.slug)}
-            className={`${styles.chip} ${filter === s.slug ? styles.chipActive : ""}`}
-          >
-            {s.name}
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.orders}>
-        {visibleOrders.length === 0 ? (
-          <p className={styles.empty}>No orders for this store yet.</p>
-        ) : (
-          visibleOrders.map((order, index) => (
-            <OrderCard
-              key={`${filter}-${order.id}`}
-              order={order}
-              index={index}
-              storeName={storeName(order.storeSlug)}
-              onConfirm={() => setStatus(order.id, "confirmed")}
-              onDeliver={() => setStatus(order.id, "delivered")}
-            />
-          ))
-        )}
-      </div>
-    </>
+    <DashboardView
+      sellerName={name}
+      stores={storesWithAccess}
+      initialOrders={orders}
+      deliveredTotal={deliveredTotal}
+      rating={rating}
+    />
   );
 }

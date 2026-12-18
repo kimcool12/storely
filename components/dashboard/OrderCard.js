@@ -2,6 +2,7 @@ import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import { formatPrice } from "@/lib/formatPrice";
 import styles from "./OrderCard.module.scss";
+import { formatWhen } from "@/lib/formatWhen";
 
 const statusLabels = {
   new: "New",
@@ -37,7 +38,8 @@ export default function OrderCard({
       </div>
 
       <p className={styles.meta}>
-        Order #{String(order.id).padStart(4, "0")} · {order.when}
+        Order #{String(order.number).padStart(4, "0")} ·{" "}
+        {formatWhen(order.createdAt)}
       </p>
       <p className={styles.buyer}>
         {order.buyer} · {count} {count === 1 ? "item" : "items"}

@@ -1,0 +1,185 @@
+@use "../../styles/variables" as *;
+
+@keyframes priceIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* billing toggle */
+.toggleSection {
+  padding: 8px max(16px, calc((100% - 560px) / 2));
+}
+
+.toggle {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  background: $accent;
+  border-radius: $radius-pill;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.toggleYearly .thumb {
+  transform: translateX(calc(100% + 4px));
+}
+
+.toggleButton {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: 10px 16px;
+  background: none;
+  color: $secondary-text;
+  border: none;
+  border-radius: $radius-pill;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.toggleActive {
+  color: $text-on-accent;
+}
+
+/* plans */
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px max(16px, calc((100% - 560px) / 2)) 32px;
+}
+
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 20px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.featured {
+  border: 2px solid $accent;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text;
+}
+
+.badge {
+  padding: 4px 10px;
+  background: $accent-tint;
+  color: $accent;
+  border-radius: $radius-pill;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.blurb {
+  font-size: 14px;
+  line-height: 20px;
+  color: $secondary-text;
+}
+
+.price {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.amount {
+  font-size: 36px;
+  font-weight: 700;
+  color: $text;
+}
+
+.amountIn {
+  animation: priceIn 0.3s ease both;
+}
+
+.per {
+  padding-bottom: 6px;
+  font-size: 14px;
+  color: $secondary-text;
+}
+
+.note {
+  font-size: 12px;
+  font-weight: 500;
+  color: $secondary-text;
+}
+
+.divider {
+  height: 1px;
+  background: $border;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: $text;
+
+  img {
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .toggleButton,
+  .card {
+    transition: none;
+  }
+
+  .amountIn {
+    animation: none;
+  }
+}

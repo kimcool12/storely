@@ -110,3 +110,34 @@
   gap: $space-3;
   margin: $space-4 $space-3 96px;
 }
+
+.empty {
+  margin: $space-4 $space-3 96px;
+  font-size: 14px;
+  text-align: center;
+  color: $secondary-text;
+}
+
+.paused {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 48px 16px;
+  padding: 24px 16px;
+  text-align: center;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.pausedTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: $text;
+}
+
+.pausedText {
+  font-size: 14px;
+  line-height: 20px;
+  color: $secondary-text;
+}

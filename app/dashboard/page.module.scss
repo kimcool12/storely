@@ -316,3 +316,12 @@
     transition: none;
   }
 }
+
+.paused {
+  padding: 10px 12px;
+  background: $warning-tint;
+  color: $warning;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}

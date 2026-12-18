@@ -16,6 +16,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { slugify, cleanSlug } from "@/lib/slug";
 import { toWhatsAppNumber } from "@/lib/phone";
+import { PLAN_NAMES, STORE_LIMITS } from "@/lib/plans";
 import styles from "./page.module.scss";
 
 const categories = ["Fashion", "Gadgets", "Food", "Beauty", "Other"];
@@ -51,27 +52,73 @@ export default function SignUpPage() {
   const [storeName, setStoreName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
-  const [slugCheck, setSlugCheck] = useState({ slug: "", taken: false });
+  const [slugCheck, setSlugCheck] = useState({ slug: "", status: "idle" });
   const [category, setCategory] = useState("");
   const [city, setCity] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [fee, setFee] = useState("");
 
+  // plan limit reached
+  const [limitPlan, setLimitPlan] = useState(null);
+
   // success screen
   const [copied, setCopied] = useState(false);
+
+  // a logged-in trader goes straight to store setup,
+  // unless their plan has no room for another store
+  useEffect(() => {
+    let cancelled = false;
+
+    async function check() {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user || cancelled) return;
+
+      const [{ data: profile }, { count }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("plan")
+          .eq("id", data.user.id)
+          .maybeSingle(),
+        supabase
+          .from("stores")
+          .select("id", { count: "exact", head: true })
+          .eq("owner_id", data.user.id),
+      ]);
+
+      if (cancelled) return;
+
+      const plan = profile?.plan ?? "free";
+      if ((count ?? 0) >= STORE_LIMITS[plan]) setLimitPlan(plan);
+      setStep(2);
+    }
+
+    check();
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase]);
 
   // is this store link free? (waits 400ms after the seller stops typing)
   useEffect(() => {
     if (slug.length < 3) return;
     let cancelled = false;
+
     const timer = setTimeout(async () => {
-      const { data } = await supabase
-        .from("stores")
-        .select("id")
-        .eq("slug", slug)
-        .maybeSingle();
-      if (!cancelled) setSlugCheck({ slug, taken: Boolean(data) });
+      let status = "error";
+      try {
+        const { data, error: checkError } = await supabase
+          .from("stores")
+          .select("id")
+          .eq("slug", slug)
+          .abortSignal(AbortSignal.timeout(6000))
+          .maybeSingle();
+        if (!checkError) status = data ? "taken" : "free";
+      } catch {
+        // timed out or no connection: status stays "error"
+      }
+      if (!cancelled) setSlugCheck({ slug, status });
     }, 400);
+
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -81,8 +128,11 @@ export default function SignUpPage() {
   const slugChecked = slugCheck.slug === slug;
   const slugTooShort = slug.length > 0 && slug.length < 3;
   const slugChecking = slug.length >= 3 && !slugChecked;
-  const slugTaken = slugChecked && slugCheck.taken;
-  const slugOk = slug.length >= 3 && slugChecked && !slugCheck.taken;
+  const slugTaken = slugChecked && slugCheck.status === "taken";
+  const slugFree = slugChecked && slugCheck.status === "free";
+  const slugUnchecked = slugChecked && slugCheck.status === "error";
+  // a failed check doesn't block you: the database refuses duplicates anyway
+  const slugUsable = slug.length >= 3 && slugChecked && !slugTaken;
 
   let slugHint;
   let slugTone;
@@ -93,7 +143,9 @@ export default function SignUpPage() {
   } else if (slugTaken) {
     slugHint = "This link is taken. Try another.";
     slugTone = "error";
-  } else if (slugOk) {
+  } else if (slugUnchecked) {
+    slugHint = "Couldn’t check this link right now. You can still continue.";
+  } else if (slugFree) {
     slugHint = "✓ This link is available";
     slugTone = "success";
   }
@@ -110,7 +162,7 @@ export default function SignUpPage() {
 
   const step2Valid =
     storeName.trim() !== "" &&
-    slugOk &&
+    slugUsable &&
     category !== "" &&
     city.trim() !== "" &&
     whatsappValid;
@@ -186,6 +238,10 @@ export default function SignUpPage() {
     setBusy(false);
 
     if (insertError) {
+      if (insertError.message.includes("store_limit_reached")) {
+        setLimitPlan("free");
+        return;
+      }
       setError(
         insertError.code === "23505"
           ? "That link was just taken. Choose another."
@@ -217,6 +273,7 @@ export default function SignUpPage() {
     );
   }
 
+  // ---------- store created ----------
   if (step === 3) {
     return (
       <AuthPage>
@@ -276,6 +333,32 @@ export default function SignUpPage() {
     );
   }
 
+  // ---------- plan has no room for another store ----------
+  if (step === 2 && limitPlan) {
+    const limit = STORE_LIMITS[limitPlan];
+    return (
+      <AuthPage>
+        <AuthTopBar backHref="/dashboard" />
+        <AuthStep key="limit">
+          <AuthHeading
+            title="You’ve used all your stores"
+            subtitle={`Your ${PLAN_NAMES[limitPlan]} plan includes ${limit} ${
+              limit === 1 ? "store" : "stores"
+            }. Upgrade to add more.`}
+          />
+          <div className={styles.spacer} />
+          <Button href="/pricing" size="large" full>
+            See plans
+          </Button>
+          <Button href="/dashboard" size="large" variant="secondary" full>
+            Back to my dashboard
+          </Button>
+        </AuthStep>
+      </AuthPage>
+    );
+  }
+
+  // ---------- step 2: store setup ----------
   if (step === 2) {
     return (
       <AuthPage>
@@ -389,6 +472,7 @@ export default function SignUpPage() {
     );
   }
 
+  // ---------- step 1: account ----------
   return (
     <AuthPage>
       <AuthTopBar backHref="/" />

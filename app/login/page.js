@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Input from "@/components/ui/Input/Input";
+import { createClient } from "@/lib/supabase/client";
 import {
   AuthPage,
   AuthStep,
@@ -15,14 +17,48 @@ import {
 import styles from "./page.module.scss";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [supabase] = useState(() => createClient());
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const valid = identifier.trim() !== "" && password !== "";
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    // Supabase sign-in goes here later
+    if (!valid || busy) return;
+
+    const value = identifier.trim();
+
+    if (!value.includes("@")) {
+      setError(
+        "Log in with your email for now. WhatsApp number login comes later.",
+      );
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: value,
+      password,
+    });
+
+    if (signInError) {
+      setBusy(false);
+      setError(
+        signInError.code === "invalid_credentials"
+          ? "Wrong email or password."
+          : signInError.message,
+      );
+      return;
+    }
+
+    router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -62,8 +98,14 @@ export default function LoginPage() {
           />
         </div>
 
-        <Button type="submit" size="large" full disabled={!valid}>
-          Log in
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" size="large" full disabled={!valid || busy}>
+          {busy ? "Logging in..." : "Log in"}
         </Button>
 
         <SwitchLink

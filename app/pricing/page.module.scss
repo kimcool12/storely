@@ -1,0 +1,61 @@
+@use "../../styles/variables" as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 112px max(16px, calc((100% - 560px) / 2)) 8px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.96px;
+  color: $accent;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  color: $text;
+}
+
+.subtitle {
+  font-size: 15px;
+  line-height: 22px;
+  color: $secondary-text;
+}
+
+.included {
+  padding: 0 max(16px, calc((100% - 560px) / 2)) 40px;
+}
+
+.includedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: $accent-tint;
+  border-radius: 16px;
+}
+
+.includedTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: $accent;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: $text;
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding-top: 124px;
+  }
+}
