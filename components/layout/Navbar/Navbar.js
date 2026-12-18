@@ -39,76 +39,78 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header className={styles.wrapper}>
-      <div className={styles.navbar}>
-        <Logo />
-
-        <nav className={styles.links} aria-label="Main">
-          {desktopLinks.map((link) => (
-            <Link key={link.label} href={link.href} className={styles.link}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className={styles.actions}>
-          <Link href="/login" className={styles.login}>
-            Log in
-          </Link>
-          <Button href="/signup" size="small">
-            <span className={styles.short}>Create store</span>
-            <span className={styles.long}>Create your store</span>
-          </Button>
-          <button
-            className={styles.menuButton}
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            <Icon name="menu" size={24} />
-          </button>
-        </div>
-      </div>
-
-      <div
-        id="mobile-menu"
-        className={`${styles.overlay} ${open ? styles.overlayOpen : ""}`}
-        aria-hidden={!open}
-      >
-        <div className={styles.menuBar}>
+    <>
+      <header className={styles.wrapper}>
+        <div className={styles.navbar}>
           <Logo />
-          <button
-            className={styles.closeButton}
-            onClick={() => setOpen(false)}
-            aria-label="Close menu"
-          >
-            <Icon name="close" size={24} />
-          </button>
-        </div>
 
-        <nav className={styles.menuLinks} aria-label="Mobile">
-          {menuLinks.map((link, index) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className={styles.menuItem}
-              style={{ "--i": index }}
-              onClick={() => setOpen(false)}
-            >
-              <span>{link.label}</span>
-              <Icon name="chev" size={20} />
+          <nav className={styles.links} aria-label="Main">
+            {desktopLinks.map((link) => (
+              <Link key={link.label} href={link.href} className={styles.link}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className={styles.actions}>
+            <Link href="/login" className={styles.login}>
+              Log in
             </Link>
-          ))}
-        </nav>
-
-        <div className={styles.menuActions}>
-          <Button href="/signup" size="large" full>
-            Create your store
-          </Button>
-          <p className={styles.caption}>Free to start. Pay on delivery.</p>
+            <Button href="/signup" size="small">
+              <span className={styles.short}>Create store</span>
+              <span className={styles.long}>Create your store</span>
+            </Button>
+            <button
+              className={styles.menuButton}
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              <Icon name="menu" size={24} />
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+
+        <div
+          id="mobile-menu"
+          className={`${styles.overlay} ${open ? styles.overlayOpen : ""}`}
+          aria-hidden={!open}
+        >
+          <div className={styles.menuBar}>
+            <Logo />
+            <button
+              className={styles.closeButton}
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+            >
+              <Icon name="close" size={24} />
+            </button>
+          </div>
+
+          <nav className={styles.menuLinks} aria-label="Mobile">
+            {menuLinks.map((link, index) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                className={styles.menuItem}
+                style={{ "--i": index }}
+                onClick={() => setOpen(false)}
+              >
+                <span>{link.label}</span>
+                <Icon name="chev" size={20} />
+              </Link>
+            ))}
+          </nav>
+
+          <div className={styles.menuActions}>
+            <Button href="/signup" size="large" full>
+              Create your store
+            </Button>
+            <p className={styles.caption}>Free to start. Pay on delivery.</p>
+          </div>
+        </div>
+      </header>
+    </>
   );
 }

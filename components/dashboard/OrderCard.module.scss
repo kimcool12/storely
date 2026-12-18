@@ -1,0 +1,108 @@
+@use "../../styles/variables" as *;
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+  animation: fadeUp 0.4s ease both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.store {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.storeName {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.new {
+  background: $warning-tint;
+  color: $warning;
+}
+
+.confirmed {
+  background: $accent-tint;
+  color: $accent;
+}
+
+.delivered {
+  background: $verified-tint;
+  color: $verified;
+}
+
+.meta {
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.buyer {
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+}
+
+.items {
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.total {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text;
+}
+
+.note {
+  font-size: 12px;
+  font-weight: 500;
+  color: $verified;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

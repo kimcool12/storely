@@ -6,28 +6,71 @@
   gap: 6px;
 }
 
+.labelRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
 .label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
+  color: $text;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus-within {
+    border-color: $accent;
+    box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.12);
+  }
+}
+
+.prefix {
+  font-size: 14px;
   color: $secondary-text;
+  white-space: nowrap;
 }
 
 .input {
+  flex: 1;
+  min-width: 0;
   height: 43px;
-  padding: 0 15px;
-  background: $card;
-  border: 1px solid $border;
-  border-radius: $radius-control;
+  background: transparent;
+  border: none;
+  outline: none;
   font-family: inherit;
   font-size: 14px;
   color: $text;
 
   &::placeholder {
-    color: $secondary-text;
+    color: $placeholder;
   }
+}
 
-  &:focus {
-    outline: none;
-    border-color: $accent;
-  }
+.large .input {
+  height: 47px;
+}
+
+.hint {
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.hintSuccess {
+  color: $verified;
+}
+
+.hintError {
+  color: $error;
 }

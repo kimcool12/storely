@@ -1,0 +1,146 @@
+@use "../../styles/variables" as *;
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  animation: stepIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back {
+  display: flex;
+  padding: 0;
+  background: none;
+  border: none;
+  color: $text;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateX(-2px);
+  }
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bars {
+  display: flex;
+  gap: 6px;
+}
+
+.bar {
+  flex: 1;
+  height: 6px;
+  background: $border;
+  border-radius: 3px;
+  transition: background 0.35s ease;
+}
+
+.barOn {
+  background: $accent;
+}
+
+.stepLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: $secondary-text;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.center {
+  align-items: center;
+  text-align: center;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  color: $text;
+}
+
+.subtitle {
+  font-size: 14px;
+  line-height: 20px;
+  color: $secondary-text;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.line {
+  flex: 1;
+  height: 1px;
+  background: $border;
+}
+
+.or {
+  font-size: 12px;
+  font-weight: 500;
+  color: $secondary-text;
+}
+
+.switch {
+  font-size: 13px;
+  text-align: center;
+  color: $secondary-text;
+}
+
+.switchLink {
+  font-weight: 600;
+  color: $accent;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
+
+  .bar,
+  .back {
+    transition: none;
+  }
+}

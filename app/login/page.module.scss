@@ -1,0 +1,26 @@
+@use "../../styles/variables" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.forgot {
+  font-size: 13px;
+  font-weight: 500;
+  color: $accent;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.error {
+  padding: 10px 12px;
+  background: rgba(192, 57, 43, 0.08);
+  color: $error;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}

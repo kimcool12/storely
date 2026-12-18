@@ -7,6 +7,8 @@ export default function Button({
   variant = "primary",
   size = "medium",
   full = false,
+  type = "button",
+  ...props
 }) {
   const classes = [
     styles.button,
@@ -15,9 +17,17 @@ export default function Button({
     full ? styles.full : "",
   ].join(" ");
 
+  if (href) {
+    return (
+      <Link href={href} className={classes} {...props}>
+        {children}
+      </Link>
+    );
+  }
+
   return (
-    <Link href={href} className={classes}>
+    <button type={type} className={classes} {...props}>
       {children}
-    </Link>
+    </button>
   );
 }

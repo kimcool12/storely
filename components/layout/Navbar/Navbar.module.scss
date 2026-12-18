@@ -12,7 +12,13 @@
 }
 
 .wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
   padding: 16px max(16px, calc((100% - 560px) / 2)) 8px;
+  background: $background;
 }
 
 .navbar {
@@ -189,7 +195,11 @@
 
 @media (min-width: 768px) {
   .wrapper {
-    padding-inline: max(24px, calc((100% - 1120px) / 2));
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 16px max(16px, calc((100% - 560px) / 2)) 8px;
+    background: $background;
   }
 
   .navbar {

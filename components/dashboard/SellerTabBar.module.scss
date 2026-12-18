@@ -1,0 +1,55 @@
+@use "../../styles/variables" as *;
+
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  width: calc(100% - 32px);
+  max-width: 448px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  color: $secondary-text;
+  border-radius: 12px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.active {
+  background: $accent-tint;
+  color: $accent;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 500;
+}

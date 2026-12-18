@@ -1,0 +1,241 @@
+@use "../../styles/variables" as *;
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 16px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.chipActive {
+  background: $accent;
+  color: $text-on-accent;
+  border-color: $accent;
+}
+
+/* terms checkbox */
+.terms {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 6px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+
+  img {
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+  }
+}
+
+.checkInput:checked + .checkBox {
+  background: $accent;
+  border-color: $accent;
+
+  img {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.checkInput:focus-visible + .checkBox {
+  box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.25);
+}
+
+.termsText {
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+/* store created */
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.successIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  background: $verified-tint;
+  border-radius: 36px;
+  animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.1s both;
+}
+
+.successTitle {
+  font-size: 26px;
+  font-weight: 700;
+  color: $text;
+}
+
+.successText {
+  font-size: 14px;
+  line-height: 20px;
+  color: $secondary-text;
+}
+
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.linkLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: $secondary-text;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 12px 14px;
+  background: $background;
+  border-radius: 12px;
+}
+
+.linkText {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copyIcon {
+  display: flex;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.88);
+  }
+}
+
+.shareButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .successIcon {
+    animation: none;
+  }
+
+  .chip,
+  .checkBox,
+  .checkBox img,
+  .copyIcon {
+    transition: none;
+  }
+}
+
+.error {
+  padding: 10px 12px;
+  background: rgba(192, 57, 43, 0.08);
+  color: $error;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}
