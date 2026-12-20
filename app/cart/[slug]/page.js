@@ -8,6 +8,7 @@ import styles from "./page.module.scss";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { buildOrderMessage, buildWhatsAppLink } from "@/lib/whatsapp";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 
 const paymentOptions = [
   {
@@ -99,7 +100,9 @@ export default function CartPage() {
     if (error) {
       tab?.close();
       setPlacing(false);
-      if (error.message.includes("store_inactive")) {
+      if (isNetworkError(error)) {
+        setOrderError(NETWORK_MESSAGE);
+      } else if (error.message.includes("store_inactive")) {
         setOrderError("This store isn’t taking orders right now.");
       } else if (error.message.includes("No valid items")) {
         clearCart(slug);

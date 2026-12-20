@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
 import { createClient } from "@/lib/supabase/client";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import styles from "./EditProfileForm.module.scss";
 
 export default function EditProfileForm({ userId, fullName, email }) {
@@ -32,7 +33,11 @@ export default function EditProfileForm({ userId, fullName, email }) {
 
     if (saveError || !data?.length) {
       setBusy(false);
-      setError("We couldn’t save your name. Please try again.");
+      setError(
+        isNetworkError(saveError)
+          ? NETWORK_MESSAGE
+          : "We couldn’t save your name. Please try again.",
+      );
       return;
     }
 

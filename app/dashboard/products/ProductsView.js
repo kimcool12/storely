@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/formatPrice";
 import { imagePath } from "@/lib/productImage";
 import { PLAN_NAMES, PRODUCT_LIMITS } from "@/lib/plans";
 import styles from "./page.module.scss";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 
 export default function ProductsView({ plan, stores, initialProducts }) {
   const [supabase] = useState(() => createClient());
@@ -88,7 +89,11 @@ export default function ProductsView({ plan, stores, initialProducts }) {
       setProducts((list) =>
         list.map((p) => (p.id === product.id ? { ...p, available: !next } : p)),
       );
-      setError("Couldn’t update the product. Please try again.");
+      setError(
+        isNetworkError(updateError)
+          ? NETWORK_MESSAGE
+          : "Couldn’t update the product. Please try again.",
+      );
     }
   }
 
@@ -104,7 +109,11 @@ export default function ProductsView({ plan, stores, initialProducts }) {
     setBusyId(null);
 
     if (deleteError) {
-      setError("Couldn’t delete the product. Please try again.");
+      setError(
+        isNetworkError(deleteError)
+          ? NETWORK_MESSAGE
+          : "Couldn’t delete the product. Please try again.",
+      );
       return;
     }
 

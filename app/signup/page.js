@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import {
   AuthPage,
   AuthStep,
@@ -23,6 +24,7 @@ const categories = ["Fashion", "Gadgets", "Food", "Beauty", "Other"];
 const SITE = "storely.com";
 
 function signUpMessage(error) {
+  if (isNetworkError(error)) return NETWORK_MESSAGE;
   switch (error.code) {
     case "user_already_exists":
       return "An account with this email already exists. Log in instead.";
@@ -217,14 +219,18 @@ export default function SignUpPage() {
 
     const {
       data: { user },
+      error: userError,
     } = await supabase.auth.getUser();
 
     if (!user) {
       setBusy(false);
-      setError("Your session expired. Please log in and try again.");
+      setError(
+        isNetworkError(userError)
+          ? NETWORK_MESSAGE
+          : "Your session expired. Please log in and try again.",
+      );
       return;
     }
-
     const { error: insertError } = await supabase.from("stores").insert({
       owner_id: user.id,
       name: storeName.trim(),
@@ -238,6 +244,10 @@ export default function SignUpPage() {
     setBusy(false);
 
     if (insertError) {
+      if (isNetworkError(insertError)) {
+        setError(NETWORK_MESSAGE);
+        return;
+      }
       if (insertError.message.includes("store_limit_reached")) {
         setLimitPlan("free");
         return;

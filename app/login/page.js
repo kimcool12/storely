@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Input from "@/components/ui/Input/Input";
 import { createClient } from "@/lib/supabase/client";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import {
   AuthPage,
   AuthStep,
@@ -23,6 +24,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [networkFailed, setNetworkFailed] = useState(false);
 
   const valid = identifier.trim() !== "" && password !== "";
 
@@ -42,21 +44,28 @@ export default function LoginPage() {
     setBusy(true);
     setError("");
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: value,
-      password,
-    });
+    const { data, error: signInError } = await supabase.auth.signInWithPassword(
+      {
+        email: value,
+        password,
+      },
+    );
 
-    if (signInError) {
+    if (signInError || !data?.session) {
       setBusy(false);
+      const network = !signInError || isNetworkError(signInError);
+      setNetworkFailed(network);
       setError(
-        signInError.code === "invalid_credentials"
-          ? "Wrong email or password."
-          : signInError.message,
+        network
+          ? NETWORK_MESSAGE
+          : signInError.code === "invalid_credentials"
+            ? "Wrong email or password."
+            : signInError.message,
       );
       return;
     }
 
+    setNetworkFailed(false);
     router.push("/dashboard");
     router.refresh();
   }
@@ -105,7 +114,7 @@ export default function LoginPage() {
         )}
 
         <Button type="submit" size="large" full disabled={!valid || busy}>
-          {busy ? "Logging in..." : "Log in"}
+          {busy ? "Logging in..." : networkFailed ? "Try again" : "Log in"}
         </Button>
 
         <SwitchLink

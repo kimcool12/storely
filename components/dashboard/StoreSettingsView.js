@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cleanSlug } from "@/lib/slug";
 import { formatPhone, toWhatsAppNumber } from "@/lib/phone";
 import { formatPrice } from "@/lib/formatPrice";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import styles from "./StoreSettingsView.module.scss";
 
 const SITE = "storely.com";
@@ -124,9 +125,11 @@ export default function StoreSettingsView({ store: initial, productCount }) {
 
     if (saveError || !data?.length) {
       setError(
-        saveError?.code === "23505"
-          ? "That link is taken. Try another."
-          : "We couldn’t save this. Please try again.",
+        isNetworkError(saveError)
+          ? NETWORK_MESSAGE
+          : saveError?.code === "23505"
+            ? "That link is taken. Try another."
+            : "We couldn’t save this. Please try again.",
       );
       return;
     }
@@ -181,7 +184,11 @@ export default function StoreSettingsView({ store: initial, productCount }) {
 
     if (deleteError || !data?.length) {
       setDeleting(false);
-      setSheetError("We couldn’t delete the store. Please try again.");
+      setSheetError(
+        isNetworkError(deleteError)
+          ? NETWORK_MESSAGE
+          : "We couldn’t delete the store. Please try again.",
+      );
       return;
     }
 

@@ -8,6 +8,7 @@ import Input from "@/components/ui/Input/Input";
 import { createClient } from "@/lib/supabase/client";
 import { imagePath, resizeImage } from "@/lib/productImage";
 import styles from "./ProductForm.module.scss";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 
 // change this list to whatever categories you want sellers to pick from
 const CATEGORIES = [
@@ -106,7 +107,11 @@ export default function ProductForm({ stores, product, initialSlug, atLimit }) {
 
       if (uploadError) {
         setBusy(false);
-        setError("We couldn’t upload the photo. Please try again.");
+        setError(
+          isNetworkError(uploadError)
+            ? NETWORK_MESSAGE
+            : "We couldn’t upload the photo. Please try again.",
+        );
         return;
       }
 
@@ -133,7 +138,9 @@ export default function ProductForm({ stores, product, initialSlug, atLimit }) {
         supabase.storage.from("product-images").remove([uploadedPath]);
       }
       setBusy(false);
-      if (saveError.message.includes("product_limit_reached")) {
+      if (isNetworkError(saveError)) {
+        setError(NETWORK_MESSAGE);
+      } else if (saveError.message.includes("product_limit_reached")) {
         setLimitHit(true);
       } else {
         setError("We couldn’t save this product. Please try again.");

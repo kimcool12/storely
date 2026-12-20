@@ -7,6 +7,7 @@ import Icon from "@/components/ui/Icon/Icon";
 import OrderCard from "@/components/dashboard/OrderCard";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./page.module.scss";
+import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 
 const SITE = "storely.com";
 
@@ -76,6 +77,11 @@ export default function DashboardView({
       if (status === "delivered") setDeliveredDelta((d) => d - 1);
       setActionError("Couldn’t update the order. Please try again.");
     }
+    setActionError(
+      isNetworkError(error)
+        ? NETWORK_MESSAGE
+        : "Couldn’t update the order. Please try again.",
+    );
   }
 
   async function copyLink() {
