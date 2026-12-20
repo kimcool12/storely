@@ -12,7 +12,13 @@ const tabs = [
 
 export default function SellerTabBar() {
   const pathname = usePathname();
-
+  // add/edit product and the profile sub-screens have no tab bar in the design
+  if (
+    pathname.startsWith("/dashboard/products/") ||
+    pathname.startsWith("/dashboard/profile/")
+  ) {
+    return null;
+  }
   return (
     <nav className={styles.bar} aria-label="Seller">
       {tabs.map((tab) => {

@@ -126,7 +126,7 @@ export default function CartPage() {
     const link = buildWhatsAppLink(store.whatsapp_number, finalMessage);
 
     if (tab) tab.location.href = link;
-    else window.location.href = link;
+    else window.location.assign(link);
 
     clearCart(slug);
     setPlacing(false);

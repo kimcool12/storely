@@ -1,0 +1,333 @@
+@use "../../styles/variables" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back {
+  display: flex;
+  color: $text;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateX(-2px);
+  }
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 600;
+  color: $text;
+}
+
+/* "Adding to ..." bar */
+.adding {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: $accent-tint;
+  color: $accent;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.addingText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addingSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* photo */
+.photoWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  overflow: hidden;
+  background: $card;
+  border: 1px dashed $border;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: $accent;
+  }
+}
+
+.photoHas {
+  height: 220px;
+  padding: 0;
+  border-style: solid;
+}
+
+.photoImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photoTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}
+
+.photoHint {
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.photoActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.removePhoto {
+  padding: 0;
+  background: none;
+  border: none;
+  color: $error;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* fields */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+}
+
+.selectBox {
+  display: flex;
+  align-items: center;
+  padding-right: 14px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 12px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus-within {
+    border-color: $accent;
+    box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.12);
+  }
+
+  img {
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 47px;
+  padding: 0 14px;
+  background: transparent;
+  border: none;
+  outline: none;
+  appearance: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: $text;
+  cursor: pointer;
+}
+
+.selectEmpty {
+  color: $placeholder;
+}
+
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 14px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: 12px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &::placeholder {
+    color: $placeholder;
+  }
+
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.12);
+  }
+}
+
+/* availability switch */
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 14px;
+}
+
+.availText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.availTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}
+
+.availSub {
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  background: $border;
+  border: none;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.switchOn {
+  background: $accent;
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 10px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.switchOn .knob {
+  transform: translateX(18px);
+}
+
+.error {
+  padding: 10px 12px;
+  background: rgba(192, 57, 43, 0.08);
+  color: $error;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* limit / no store */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.cardTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text;
+}
+
+.cardText {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: $secondary-text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .knob,
+  .back,
+  .photo {
+    transition: none;
+  }
+}

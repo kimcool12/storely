@@ -44,6 +44,7 @@ export default function ProductList({ products, storeSlug }) {
             key={product.id}
             name={product.name}
             price={product.price}
+            imageUrl={product.image_url}
             onAdd={(qty) => addToCart(product, qty, storeSlug)}
           />
         ))}

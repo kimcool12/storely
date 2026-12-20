@@ -1,0 +1,44 @@
+@use "../../styles/variables" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back {
+  display: flex;
+  color: $text;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateX(-2px);
+  }
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 600;
+  color: $text;
+}
+
+.error {
+  padding: 10px 12px;
+  background: rgba(192, 57, 43, 0.08);
+  color: $error;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back {
+    transition: none;
+  }
+}
