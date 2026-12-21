@@ -290,9 +290,9 @@ export default function DashboardView({
         )}
       </div>
 
-      <button type="button" className={styles.logout} onClick={logOut}>
+      {/* <button type="button" className={styles.logout} onClick={logOut}>
         Log out
-      </button>
+      </button> */}
     </>
   );
 }
