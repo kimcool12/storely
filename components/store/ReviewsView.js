@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import Icon from "@/components/ui/Icon/Icon";
+import Button from "@/components/ui/Button/Button";
 import BuyerPage from "@/components/buyer/BuyerPage";
 import BuyerTopBar from "@/components/buyer/BuyerTopBar";
 import Stars from "@/components/buyer/Stars";
 import ReviewItem from "@/components/store/ReviewItem";
 import styles from "./ReviewsView.module.scss";
-import Button from "@/components/ui/Button/Button";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -118,6 +118,7 @@ export default function ReviewsView({
           ))
         )}
       </div>
+
       <Button
         href={`/store/${store.slug}`}
         size="large"
