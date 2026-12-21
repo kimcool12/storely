@@ -75,7 +75,11 @@ export default function DashboardView({
     if (error) {
       setOrders(previous);
       if (status === "delivered") setDeliveredDelta((d) => d - 1);
-      setActionError("Couldn’t update the order. Please try again.");
+      setActionError(
+        isNetworkError(error)
+          ? NETWORK_MESSAGE
+          : "Couldn’t update the order. Please try again.",
+      );
     }
     setActionError(
       isNetworkError(error)
