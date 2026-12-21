@@ -1,0 +1,277 @@
+@use "../../styles/variables" as *;
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 280px;
+  overflow: hidden;
+  background: #e3eaf1;
+  border-radius: 20px;
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+.photoImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tags {
+  display: flex;
+  gap: 8px;
+}
+
+.tag,
+.tagCategory {
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tagCategory {
+  background: $accent-tint;
+  color: $accent;
+}
+
+.tagIn {
+  background: $verified-tint;
+  color: $verified;
+}
+
+.tagOut {
+  background: $warning-tint;
+  color: $warning;
+}
+
+.name {
+  font-size: 24px;
+  font-weight: 700;
+  color: $text;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  color: $text;
+}
+
+.description {
+  font-size: 14px;
+  line-height: 21px;
+  color: $secondary-text;
+}
+
+.quantity,
+.delivery,
+.seller {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+}
+
+.quantityLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stepButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: $background;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+.qty {
+  min-width: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: $text;
+}
+
+.delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.rowLabel {
+  flex: 1;
+  color: $secondary-text;
+}
+
+.rowValue {
+  font-weight: 600;
+  color: $text;
+}
+
+.seller {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: 22px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sellerInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sellerName {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sellerMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.verified {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 2px 6px;
+  background: $verified-tint;
+  color: $verified;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.metaText {
+  font-size: 12px;
+  color: $secondary-text;
+  white-space: nowrap;
+}
+
+.visit {
+  font-size: 13px;
+  font-weight: 600;
+  color: $accent;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 17px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.add {
+  flex: 1;
+  height: 48px;
+  background: $accent;
+  color: $text-on-accent;
+  border: none;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    background: #a6c5d1;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepButton,
+  .add {
+    transition: none;
+  }
+}

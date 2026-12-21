@@ -1,9 +1,13 @@
 import { notFound } from "next/navigation";
-import { fetchStoreBySlug } from "@/lib/stores";
-import style from "./page.module.scss";
-import ProductList from "@/components/store/ProductList/ProductList";
-import ReviewCard from "@/components/store/ReviewCard/ReviewCard";
 import { connection } from "next/server";
+import { fetchStoreBySlug } from "@/lib/stores";
+import Icon from "@/components/ui/Icon/Icon";
+import BuyerPage from "@/components/buyer/BuyerPage";
+import BuyerTopBar from "@/components/buyer/BuyerTopBar";
+import StoreActions from "@/components/store/StoreActions";
+import ProductList from "@/components/store/ProductList/ProductList";
+import ReviewItem from "@/components/store/ReviewItem";
+import style from "./page.module.scss";
 
 export default async function StorePage({ params }) {
   await connection();
@@ -34,37 +38,52 @@ export default async function StorePage({ params }) {
       label: "Rating",
       value: store.stats.rating ? `${store.stats.rating} / 5` : "New",
     },
-    { label: "On time", value: "—" },
+    {
+      label: "On time",
+      value: store.stats.onTime === null ? "—" : `${store.stats.onTime}%`,
+    },
   ];
 
   return (
-    <main>
-      <div className={style.storeheader}>
-        <div className={style.storetitle}>
+    <BuyerPage>
+      <section className={style.header}>
+        <div className={style.identity}>
           <div className={style.initial}>{initial}</div>
           <div className={style.storehead}>
             <h1 className={style.storename}>{store.name}</h1>
-            <p className={style.paragraph}>
+            <p className={style.info}>
               {store.location}
-              {categories.length > 0 && ` • ${categories.join(", ")}`}
+              {categories.length > 0 && ` · ${categories.join(", ")}`}
             </p>
           </div>
         </div>
 
-        {store.verified && <div className={style.badge}>✓ Verified seller</div>}
+        {store.verified && (
+          <span className={style.badge}>
+            <Icon name="check-small" size={12} />
+            Verified seller
+          </span>
+        )}
 
         <div className={style.stats}>
-          {statItems.map((statItem) => (
-            <div key={statItem.label} className={style.stat}>
-              <p className={style.statvalue}>{statItem.value}</p>
-              <p className={style.statlabel}>{statItem.label}</p>
+          {statItems.map((item) => (
+            <div key={item.label} className={style.stat}>
+              <p className={style.statvalue}>{item.value}</p>
+              <p className={style.statlabel}>{item.label}</p>
             </div>
           ))}
         </div>
+
         <div className={style.note}>
           Pay on delivery available. Your order opens in the seller’s WhatsApp.
         </div>
-      </div>
+
+        <StoreActions
+          storeName={store.name}
+          slug={store.slug}
+          whatsappNumber={store.whatsappNumber}
+        />
+      </section>
 
       {store.products.length === 0 ? (
         <p className={style.empty}>This store hasn’t added any products yet.</p>
@@ -74,18 +93,25 @@ export default async function StorePage({ params }) {
 
       {store.reviews.length > 0 && (
         <section className={style.reviews}>
-          <h2 className={style.reviewsTitle}>Verified reviews</h2>
-          {store.reviews.map((review) => (
-            <ReviewCard
+          <div className={style.reviewsHead}>
+            <h2 className={style.reviewsTitle}>What buyers say</h2>
+            <a href={`/store/${store.slug}/reviews`} className={style.seeAll}>
+              See all reviews
+            </a>
+          </div>
+          {store.reviews.slice(0, 2).map((review) => (
+            <ReviewItem
               key={review.id}
-              name={review.name}
-              rating={review.rating}
-              text={review.text}
-              verified={review.verified}
+              review={review}
+              storeName={store.name}
+              compact
             />
           ))}
         </section>
       )}
-    </main>
+
+      {/* room for the fixed cart bar */}
+      <div className={style.spacer} />
+    </BuyerPage>
   );
 }

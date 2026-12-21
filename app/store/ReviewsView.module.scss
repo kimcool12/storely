@@ -1,0 +1,155 @@
+@use "../../styles/variables" as *;
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: $text;
+}
+
+.sub {
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.average {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.averageValue {
+  font-size: 40px;
+  font-weight: 700;
+  color: $text;
+}
+
+.averageCount {
+  font-size: 11px;
+  color: $secondary-text;
+  white-space: nowrap;
+}
+
+.distribution {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.barLabel {
+  width: 8px;
+  font-weight: 500;
+}
+
+.track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background: #e3eaf1;
+  border-radius: 3px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: $accent;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.percent {
+  width: 32px;
+  text-align: right;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: $accent-tint;
+  color: $accent;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+
+  img {
+    flex-shrink: 0;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 7px 14px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.chipActive {
+  background: $accent;
+  color: $text-on-accent;
+  border-color: $accent;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.empty {
+  padding: 24px 0;
+  font-size: 13px;
+  text-align: center;
+  color: $secondary-text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .chip {
+    transition: none;
+  }
+}

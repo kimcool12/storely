@@ -30,6 +30,10 @@ export function CartProvider({ children }) {
     return carts[slug] ?? [];
   }
 
+  function getQty(slug, id) {
+    return getCart(slug).find((item) => item.id === id)?.qty ?? 0;
+  }
+
   function addToCart(product, qty, slug) {
     const items = getCart(slug);
     const existing = items.find((item) => item.id === product.id);
@@ -50,11 +54,20 @@ export function CartProvider({ children }) {
     setCarts({ ...carts, [slug]: updated });
   }
 
+  function removeFromCart(slug, id) {
+    const updated = getCart(slug).filter((item) => item.id !== id);
+    const next = { ...carts };
+    if (updated.length === 0) delete next[slug];
+    else next[slug] = updated;
+    setCarts(next);
+  }
+
   function clearCart(slug) {
     const rest = { ...carts };
     delete rest[slug];
     setCarts(rest);
   }
+
   function getTotal(slug) {
     return getCart(slug).reduce((sum, item) => sum + item.price * item.qty, 0);
   }
@@ -65,7 +78,16 @@ export function CartProvider({ children }) {
 
   return (
     <CartContext.Provider
-      value={{ getCart, addToCart, updateQty, clearCart, getTotal, getCount }}
+      value={{
+        getCart,
+        getQty,
+        addToCart,
+        updateQty,
+        removeFromCart,
+        clearCart,
+        getTotal,
+        getCount,
+      }}
     >
       {children}
     </CartContext.Provider>

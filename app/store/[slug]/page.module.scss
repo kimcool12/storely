@@ -1,138 +1,155 @@
 @use "../../../styles/variables" as *;
 
-.storeheader {
+.header {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  margin: $space-3;
-  padding: $space-4;
-  background: $card;
-  border: 1px solid $border;
-  border-radius: $radius-card;
-  gap: $space-3;
-  .storehead {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: left;
-  }
-
-  .storetitle {
-    display: flex;
-    flex-direction: row;
-    text-align: center;
-    align-items: center;
-    gap: $space-3;
-  }
-  .initial {
-    background: $accent;
-    height: 56px;
-    width: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 600;
-    border-radius: 50%;
-    color: $text-on-accent;
-  }
-  .storename {
-    color: $text;
-    font-size: 24px;
-  }
-
-  .paragraph {
-    font-size: 13px;
-    font-weight: 700;
-    margin: auto 0;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    color: $verified;
-    background-color: $verified-tint;
-    border-radius: $radius-pill;
-    padding: 6px $space-3;
-    font-weight: 600;
-    font-size: 13px;
-  }
-  .stats {
-    display: flex;
-    gap: $space-2;
-    width: 100%;
-  }
-  .stat {
-    flex: 1;
-    background: $background;
-    border-radius: $radius-control;
-    padding: $space-3;
-
-    .statvalue {
-      font-size: 18px;
-      font-weight: 600;
-      color: $text;
-    }
-    .statlabel {
-      font-size: 12px;
-      color: $secondary-text;
-    }
-  }
-
-  .note {
-    background: $accent-tint;
-    color: $accent;
-    border: 1px solid $accent;
-    border-radius: $radius-control;
-    padding: $space-3;
-    font-size: 13px;
-    font-weight: 500;
-  }
-}
-
-.reviews {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  margin: $space-4 $space-3;
-}
-
-.reviewsTitle {
-  font-size: 18px;
-  font-weight: 600;
-  color: $text;
-}
-
-.reviews {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  margin: $space-4 $space-3 96px;
-}
-
-.empty {
-  margin: $space-4 $space-3 96px;
-  font-size: 14px;
-  text-align: center;
-  color: $secondary-text;
-}
-
-.paused {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 48px 16px;
-  padding: 24px 16px;
-  text-align: center;
+  gap: 12px;
+  padding: 16px;
   background: $card;
   border: 1px solid $border;
   border-radius: 16px;
 }
 
-.pausedTitle {
-  font-size: 20px;
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: 28px;
+  font-size: 24px;
   font-weight: 600;
+}
+
+.storehead {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.storename {
+  font-size: 20px;
+  font-weight: 700;
+  color: $text;
+}
+
+.info {
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+.badge {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 6px;
+  background: $verified-tint;
+  color: $verified;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  background: $background;
+  border-radius: 12px;
+}
+
+.statvalue {
+  font-size: 17px;
+  font-weight: 700;
+  color: $text;
+}
+
+.statlabel {
+  font-size: 12px;
+  color: $secondary-text;
+}
+
+.note {
+  padding: 12px;
+  background: $accent-tint;
+  color: $accent;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.empty {
+  padding: 24px 0;
+  font-size: 13px;
+  text-align: center;
+  color: $secondary-text;
+}
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reviewsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.reviewsTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text;
+}
+
+.seeAll {
+  font-size: 13px;
+  font-weight: 600;
+  color: $accent;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.spacer {
+  height: 72px;
+}
+
+.paused {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.pausedTitle {
+  font-size: 22px;
+  font-weight: 700;
   color: $text;
 }
 

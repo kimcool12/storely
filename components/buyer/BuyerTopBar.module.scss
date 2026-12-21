@@ -1,0 +1,56 @@
+@use "../../styles/variables" as *;
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 14px;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back {
+  display: flex;
+  color: $text;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateX(-2px);
+  }
+}
+
+.cart {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: $background;
+  border-radius: 12px;
+}
+
+.count {
+  position: absolute;
+  top: -4px;
+  left: 26px;
+  padding: 1px 5px;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back {
+    transition: none;
+  }
+}

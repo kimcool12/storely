@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import Input from "@/components/ui/Input/Input";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/formatPrice";
@@ -9,6 +8,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { buildOrderMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
+import { useParams, useRouter } from "next/navigation";
 
 const paymentOptions = [
   {
@@ -25,6 +25,7 @@ const paymentOptions = [
 ];
 
 export default function CartPage() {
+  const router = useRouter();
   const { slug } = useParams();
   const [supabase] = useState(() => createClient());
   const [store, setStore] = useState(null);
@@ -79,16 +80,13 @@ export default function CartPage() {
   const whatsappLink = store
     ? buildWhatsAppLink(store.whatsapp_number, message)
     : undefined;
-
   async function placeOrder() {
     if (!isComplete || placing || !store || cart.length === 0) return;
 
     setPlacing(true);
     setOrderError("");
 
-    const tab = window.open("about:blank", "_blank");
-
-    const { data: orderNumber, error } = await supabase.rpc("place_order", {
+    const { data: placed, error } = await supabase.rpc("place_order", {
       p_store_slug: slug,
       p_buyer_name: name.trim(),
       p_buyer_phone: phone.trim(),
@@ -98,7 +96,6 @@ export default function CartPage() {
     });
 
     if (error) {
-      tab?.close();
       setPlacing(false);
       if (isNetworkError(error)) {
         setOrderError(NETWORK_MESSAGE);
@@ -114,25 +111,34 @@ export default function CartPage() {
       }
       return;
     }
-    const finalMessage = buildOrderMessage({
-      storeName: store.name,
-      orderNumber,
-      cart,
-      subtotal: total,
-      deliveryFee,
-      grandTotal,
-      name,
-      phone,
-      address,
-      paymentTitle,
-    });
-    const link = buildWhatsAppLink(store.whatsapp_number, finalMessage);
 
-    if (tab) tab.location.href = link;
-    else window.location.assign(link);
+    const orderRef = `${placed.number}-${placed.token}`;
+    const orderLink = `${window.location.origin}/order/${orderRef}`;
+
+    const finalMessage =
+      buildOrderMessage({
+        storeName: store.name,
+        orderNumber: placed.number,
+        cart,
+        subtotal: total,
+        deliveryFee,
+        grandTotal,
+        name,
+        phone,
+        address,
+        paymentTitle,
+      }) + `\n\nTrack your order: ${orderLink}`;
+
+    // the Order sent page opens this when the buyer taps "Open WhatsApp chat"
+    try {
+      sessionStorage.setItem(
+        `storely-wa-${placed.token}`,
+        buildWhatsAppLink(store.whatsapp_number, finalMessage),
+      );
+    } catch {}
 
     clearCart(slug);
-    setPlacing(false);
+    router.push(`/order/${orderRef}/sent`);
   }
 
   return (
