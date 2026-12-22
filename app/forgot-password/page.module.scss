@@ -1,0 +1,11 @@
+@use "../../styles/variables" as *;
+
+.error {
+  font-size: 13px;
+  color: $error;
+}
+
+.success {
+  font-size: 13px;
+  color: $verified;
+}

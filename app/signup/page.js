@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
+import CaptchaBox from "@/components/auth/CaptchaBox";
 import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import {
   AuthPage,
@@ -49,6 +50,8 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   // step 2
   const [storeName, setStoreName] = useState("");
@@ -183,7 +186,7 @@ export default function SignUpPage() {
 
   async function handleStep1(e) {
     e.preventDefault();
-    if (!step1Valid || busy) return;
+    if (!step1Valid || !captcha || busy) return;
 
     setBusy(true);
     setError("");
@@ -191,10 +194,17 @@ export default function SignUpPage() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim() } },
+      options: {
+        data: { full_name: fullName.trim() },
+        captchaToken: captcha,
+        emailRedirectTo: `${window.location.origin}/signup`,
+      },
     });
 
     setBusy(false);
+    // each CAPTCHA token works once, so load a fresh box
+    setCaptcha("");
+    setCaptchaKey((k) => k + 1);
 
     if (signUpError) {
       setError(signUpMessage(signUpError));
@@ -231,6 +241,7 @@ export default function SignUpPage() {
       );
       return;
     }
+
     const { error: insertError } = await supabase.from("stores").insert({
       owner_id: user.id,
       name: storeName.trim(),
@@ -546,7 +557,14 @@ export default function SignUpPage() {
           </p>
         )}
 
-        <Button type="submit" size="large" full disabled={!step1Valid || busy}>
+        <CaptchaBox key={captchaKey} onToken={setCaptcha} />
+
+        <Button
+          type="submit"
+          size="large"
+          full
+          disabled={!step1Valid || !captcha || busy}
+        >
           {busy ? "Creating your account..." : "Continue"}
         </Button>
 
