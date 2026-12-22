@@ -65,7 +65,11 @@ function check(key, draft) {
   }
 }
 
-export default function StoreSettingsView({ store: initial, productCount }) {
+export default function StoreSettingsView({
+  store: initial,
+  productCount,
+  progress,
+}) {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
   const [store, setStore] = useState(initial);
@@ -314,6 +318,57 @@ export default function StoreSettingsView({ store: initial, productCount }) {
           {copied ? "Copied" : "Copy link"}
         </button>
       </div>
+
+      {!store.verified && progress && (
+        <section className={styles.verify}>
+          <p className={styles.verifyTitle}>Get your Verified badge</p>
+          <p className={styles.verifyText}>
+            Buyers decide this, not us. The badge is yours automatically once
+            all of these are true.
+          </p>
+
+          {[
+            {
+              label: "Confirmed deliveries",
+              value: `${progress.confirmed} of ${progress.need_confirmed}`,
+              done: progress.confirmed >= progress.need_confirmed,
+            },
+            {
+              label: "Different buyers",
+              value: `${progress.buyers} of ${progress.need_buyers}`,
+              done: progress.buyers >= progress.need_buyers,
+            },
+            {
+              label: "Reviews",
+              value: `${progress.reviews} of ${progress.need_reviews}`,
+              done: progress.reviews >= progress.need_reviews,
+            },
+            {
+              label: "Rating",
+              value: progress.rating
+                ? `${Number(progress.rating).toFixed(1)} (need ${progress.need_rating.toFixed(1)})`
+                : `none yet (need ${progress.need_rating.toFixed(1)})`,
+              done: progress.rating >= progress.need_rating,
+            },
+            {
+              label: "Delivered on time",
+              value:
+                progress.on_time === null
+                  ? `none yet (need ${progress.need_on_time}%)`
+                  : `${progress.on_time}% (need ${progress.need_on_time}%)`,
+              done: progress.on_time >= progress.need_on_time,
+            },
+          ].map((item) => (
+            <div key={item.label} className={styles.verifyRow}>
+              <span
+                className={`${styles.verifyDot} ${item.done ? styles.verifyDotOn : ""}`}
+              />
+              <span className={styles.verifyLabel}>{item.label}</span>
+              <span className={styles.verifyValue}>{item.value}</span>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className={styles.details}>
         {ROWS.map(({ key, label }) => {

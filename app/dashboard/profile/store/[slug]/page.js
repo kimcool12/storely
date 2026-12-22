@@ -24,11 +24,16 @@ export default async function StoreSettingsPage({ params }) {
     .select("id", { count: "exact", head: true })
     .eq("store_id", store.id);
 
+  const { data: progress } = await supabase.rpc("store_verification_progress", {
+    p_store_id: store.id,
+  });
+
   return (
     <StoreSettingsView
       key={store.slug}
       store={store}
       productCount={count ?? 0}
+      progress={progress}
     />
   );
 }

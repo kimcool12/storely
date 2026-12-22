@@ -356,3 +356,33 @@ $danger-border: #f4c7c3;
     transition: none;
   }
 }
+
+.verifyRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.verifyDot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  background: #c9dce5;
+  border-radius: 5px;
+}
+
+.verifyDotOn {
+  background: #1e7a4f;
+}
+
+.verifyLabel {
+  flex: 1;
+  font-weight: 500;
+  color: #1a2330;
+}
+
+.verifyValue {
+  color: #5b6877;
+  text-align: right;
+}
