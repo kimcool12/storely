@@ -386,3 +386,42 @@ $danger-border: #f4c7c3;
   color: #5b6877;
   text-align: right;
 }
+
+.appearance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #dce3ea;
+  border-radius: 16px;
+}
+
+.appearanceText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.appearanceTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a2330;
+}
+
+.appearanceSub {
+  font-size: 12px;
+  color: #5b6877;
+}
+
+.proPill {
+  padding: 4px 10px;
+  background: #e6f1f5;
+  color: #0f6e8c;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}

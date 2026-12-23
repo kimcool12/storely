@@ -6,8 +6,7 @@ import StoreSettingsView from "@/components/dashboard/StoreSettingsView";
 export default async function StoreSettingsPage({ params }) {
   await connection();
   const { slug } = await params;
-  const { supabase, user } = await getSellerContext();
-
+  const { supabase, user, plan } = await getSellerContext();
   const { data: store } = await supabase
     .from("stores")
     .select(
@@ -34,6 +33,7 @@ export default async function StoreSettingsPage({ params }) {
       store={store}
       productCount={count ?? 0}
       progress={progress}
+      plan={plan}
     />
   );
 }

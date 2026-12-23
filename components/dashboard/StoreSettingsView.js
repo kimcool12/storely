@@ -69,6 +69,7 @@ export default function StoreSettingsView({
   store: initial,
   productCount,
   progress,
+  plan,
 }) {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
@@ -309,9 +310,18 @@ export default function StoreSettingsView({
       </section>
 
       <div className={styles.quick}>
-        <Link href={`/store/${store.slug}`} className={styles.quickButton}>
-          <Icon name="eye" size={18} />
-          View store
+        <Link
+          href={`/dashboard/profile/store/${store.slug}/appearance`}
+          className={styles.appearance}
+        >
+          <span className={styles.appearanceText}>
+            <span className={styles.appearanceTitle}>Store appearance</span>
+            <span className={styles.appearanceSub}>
+              Logo, store name and brand color
+            </span>
+          </span>
+          {plan === "free" && <span className={styles.proPill}>Paid plan</span>}
+          <Icon name="chev" size={18} />
         </Link>
         <button type="button" className={styles.quickButton} onClick={copyLink}>
           <Icon name="link" size={18} />
