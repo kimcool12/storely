@@ -1,0 +1,87 @@
+@use "../../styles/variables" as *;
+
+@mixin dark {
+  color-scheme: dark;
+  --background: #11161d;
+  --card: #1a212b;
+  --border: #2f3947;
+  --text: #eef2f6;
+  --secondary-text: #aeb9c6;
+  --photo-placeholder: #273140;
+  --accent-tint: color-mix(in srgb, var(--brand, #0f6e8c) 28%, #1a212b);
+  --accent-text: color-mix(in srgb, var(--brand, #0f6e8c) 40%, #ffffff);
+  --verified: #7fd6a8;
+  --verified-tint: #173326;
+  --warning: #f2c66d;
+  --warning-tint: #3a2e12;
+
+  // these icons are drawn in dark ink
+  :global(img[src$="/back.svg"]),
+  :global(img[src$="/cart.svg"]),
+  :global(img[src$="/chat.svg"]),
+  :global(img[src$="/share.svg"]) {
+    filter: brightness(0) invert(0.92);
+  }
+}
+
+.shell {
+  --accent: var(--brand, #0f6e8c);
+  --accent-text: var(--brand, #0f6e8c);
+  --accent-tint: color-mix(in srgb, var(--brand, #0f6e8c) 10%, #ffffff);
+  min-height: 100dvh;
+  background: $background;
+  color: $text;
+
+  &[data-mode="dark"] {
+    @include dark;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .shell[data-mode="auto"] {
+    @include dark;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 104px; // clear of the floating cart bar
+}
+
+.display,
+.option {
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.display {
+  padding: 8px 16px;
+  border-radius: $radius-pill;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 320px);
+}
+
+.option {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: $radius-control;
+}
+
+.made {
+  font-size: 12px;
+  color: $secondary-text;
+}

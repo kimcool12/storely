@@ -1,15 +1,16 @@
 //colors
-$background: #f4f7fa;
-$card: #ffffff;
-$border: #dce3ea;
-$text: #1a2330;
+$background: var(--background, #f4f7fa);
+$card: var(--card, #ffffff);
+$border: var(--border, #dce3ea);
+$text: var(--text, #1a2330);
 $text-on-accent: #ffffff;
-$secondary-text: #5b6877;
-$accent: #0f6e8c;
-$accent-tint: #e6f1f5;
-$verified: #1e7a4f;
-$verified-tint: #e6f4ec;
-$photo-placeholder: #e3eaf1;
+$secondary-text: var(--secondary-text, #5b6877);
+$accent: var(--accent, #0f6e8c);
+$accent-text: var(--accent-text, #0f6e8c);
+$accent-tint: var(--accent-tint, #e6f1f5);
+$verified: var(--verified, #1e7a4f);
+$verified-tint: var(--verified-tint, #e6f4ec);
+$photo-placeholder: var(--photo-placeholder, #e3eaf1);
 
 //border radius
 $radius-card: 16px;
@@ -42,5 +43,5 @@ $on-dark-muted: #aeb9c6;
 $placeholder: #8a97a6;
 $error: #c0392b;
 
-$warning: #8a5a00;
-$warning-tint: #fff4d6;
+$warning: var(--warning, #8a5a00);
+$warning-tint: var(--warning-tint, #fff4d6);
