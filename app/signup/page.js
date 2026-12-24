@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
 import TurnstileBox from "@/components/auth/TurnstileBox";
+import CodeField from "@/components/auth/CodeField";
 import {
   AuthPage,
   AuthStep,
@@ -35,6 +36,10 @@ export default function SignUpPage() {
   const [agreed, setAgreed] = useState(false);
   const [captcha, setCaptcha] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
+
+  // the emailed code, between step 1 and step 2
+  const [token, setToken] = useState("");
+  const [code, setCode] = useState("");
 
   // step 2
   const [storeName, setStoreName] = useState("");
@@ -161,7 +166,7 @@ export default function SignUpPage() {
     setError("");
 
     try {
-      await api("/auth/signup", {
+      const sent = await api("/auth/signup", {
         method: "POST",
         body: {
           full_name: fullName.trim(),
@@ -170,6 +175,8 @@ export default function SignUpPage() {
           captcha_token: captcha,
         },
       });
+      setToken(sent.token);
+      setCode("");
     } catch (problem) {
       setError(problem.message);
       return;
@@ -178,6 +185,24 @@ export default function SignUpPage() {
       // each CAPTCHA token works once, so load a fresh box
       setCaptcha("");
       setCaptchaKey((k) => k + 1);
+    }
+
+    goTo("code");
+  }
+
+  async function handleCode(e) {
+    e.preventDefault();
+    if (code.length !== 6 || busy) return;
+
+    setBusy(true);
+    setError("");
+    try {
+      await api("/auth/verify", { method: "POST", body: { token, code } });
+    } catch (problem) {
+      setError(problem.message);
+      return;
+    } finally {
+      setBusy(false);
     }
 
     goTo(2);
@@ -287,6 +312,36 @@ export default function SignUpPage() {
 
           <Button href="/dashboard" size="large" full>
             Go to my dashboard
+          </Button>
+        </AuthStep>
+      </AuthPage>
+    );
+  }
+
+  // ---------- confirm the email ----------
+  if (step === "code") {
+    return (
+      <AuthPage>
+        <AuthTopBar onBack={() => goTo(1)} />
+        <ProgressBar step={1} />
+        <AuthStep key="code" onSubmit={handleCode}>
+          <AuthHeading
+            title="Check your email"
+            subtitle={`We sent a code to ${email.trim()}. It works for 10 minutes.`}
+          />
+          <CodeField token={token} value={code} onChange={setCode} />
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            size="large"
+            full
+            disabled={code.length !== 6 || busy}
+          >
+            {busy ? "Checking..." : "Confirm email"}
           </Button>
         </AuthStep>
       </AuthPage>
