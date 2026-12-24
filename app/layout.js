@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "../styles/globals.scss";
 import { CartProvider } from "@/components/cart/CartProvider";
+import { display } from "@/components/landing/fonts";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -17,7 +18,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body>
         <CartProvider>{children}</CartProvider>
       </body>

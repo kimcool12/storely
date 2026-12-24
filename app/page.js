@@ -7,7 +7,6 @@ import Features from "@/components/landing/Features";
 import TrustRules from "@/components/landing/TrustRules";
 import Plans from "@/components/landing/Plans";
 import FinalCta from "@/components/landing/FinalCta";
-import { display } from "@/components/landing/fonts";
 
 export const metadata = {
   title: "Storely | Your WhatsApp, now a real shop",
@@ -17,7 +16,7 @@ export const metadata = {
 
 export default function Home() {
   return (
-    <main className={display.variable}>
+    <main>
       <Navbar overDark />
       <Hero />
       <Channels />

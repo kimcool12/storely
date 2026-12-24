@@ -1,20 +1,20 @@
 //colors
-$background: var(--background, #f4f7fa);
+$background: var(--background, #f3f8f5);
 $card: var(--card, #ffffff);
-$border: var(--border, #dce3ea);
-$text: var(--text, #1a2330);
+$border: var(--border, #dbe7e0);
+$text: var(--text, #0d2118);
 $text-on-accent: #ffffff;
-$secondary-text: var(--secondary-text, #5b6877);
+$secondary-text: var(--secondary-text, #54685e);
 $accent: var(--accent, #0b7a4b);
 $accent-text: var(--accent-text, #0b7a4b);
 $accent-tint: var(--accent-tint, #e4f3eb);
 $verified: var(--verified, #1e7a4f);
 $verified-tint: var(--verified-tint, #e6f4ec);
-$photo-placeholder: var(--photo-placeholder, #e3eaf1);
+$photo-placeholder: var(--photo-placeholder, #e4eee9);
 
 //border radius
-$radius-card: 16px;
-$radius-control: 12px;
+$radius-card: 20px;
+$radius-control: 14px;
 $radius-pill: 999px;
 
 //spaccing
@@ -35,7 +35,7 @@ $font-body:
   sans-serif;
 
 // dark and accent backgrounds
-$dark: #1a2330;
+$dark: #04150f;
 $on-accent-muted: #cbead9;
 $accent-raised: #12975f;
 $on-dark-muted: #aeb9c6;

@@ -7,13 +7,14 @@
   padding: 10px 16px;
   background: $accent;
   color: $text-on-accent;
-  border-radius: $radius-control;
+  border-radius: $radius-pill;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 
   transition:
     transform 0.15s ease,
+    box-shadow 0.2s ease,
     opacity 0.15s ease;
   gap: 10px;
   border: none;
@@ -26,7 +27,9 @@
     transform: none;
   }
   &:hover {
-    opacity: 0.92;
+    opacity: 0.94;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(4, 21, 15, 0.14);
   }
 
   &:active {
@@ -46,7 +49,6 @@
 .compact {
   padding: 9px 14px;
   font-size: 13px;
-  border-radius: 10px;
 }
 
 .secondary {
