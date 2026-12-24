@@ -32,8 +32,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #e6f1f5;
-  color: #0f6e8c;
+  background: #e4f3eb;
+  color: #0b7a4b;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -200,7 +200,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  background: #0f6e8c;
+  background: #0b7a4b;
   color: #fff;
   border-radius: 10px;
   font-size: 13px;
@@ -208,7 +208,7 @@
   cursor: pointer;
 
   &:focus-within {
-    outline: 2px solid #0f6e8c;
+    outline: 2px solid #0b7a4b;
     outline-offset: 2px;
   }
 }
@@ -260,8 +260,8 @@
   font-size: 14px;
 
   &:focus {
-    border-color: #0f6e8c;
-    box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.12);
+    border-color: #0b7a4b;
+    box-shadow: 0 0 0 3px rgba(11, 122, 75, 0.12);
   }
 }
 
@@ -311,8 +311,8 @@
   border-radius: 12px;
 
   &:focus-within {
-    border-color: #0f6e8c;
-    box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.12);
+    border-color: #0b7a4b;
+    box-shadow: 0 0 0 3px rgba(11, 122, 75, 0.12);
   }
 }
 
@@ -356,8 +356,8 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px;
-  background: #e6f1f5;
-  color: #0f6e8c;
+  background: #e4f3eb;
+  color: #0b7a4b;
   border-radius: 14px;
   font-size: 13px;
   line-height: 19px;

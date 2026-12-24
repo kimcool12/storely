@@ -46,7 +46,7 @@ var page = template.Must(template.New("mail").Parse(`<!doctype html>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7fa;">
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #dce3ea;border-radius:16px;overflow:hidden;">
-<tr><td style="background:#0f6e8c;padding:20px 28px;">
+<tr><td style="background:#0b7a4b;padding:20px 28px;">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="background:#ffffff;border-radius:12px;padding:3px;"><img src="cid:logo" width="34" height="34" alt="" style="display:block;border-radius:9px;"></td>
 <td style="padding-left:12px;font-size:20px;font-weight:700;color:#ffffff;">Storely</td>
@@ -55,8 +55,8 @@ var page = template.Must(template.New("mail").Parse(`<!doctype html>
 <tr><td style="padding:32px 28px;">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:30px;">{{.Heading}}</h1>
 {{if .Text}}<p style="margin:0;font-size:15px;line-height:24px;color:#4a5668;">{{.Text}}</p>{{end}}
-{{if .Code}}<div style="margin:24px 0 0;padding:18px;background:#e6f1f5;border-radius:12px;text-align:center;font-size:34px;font-weight:700;letter-spacing:10px;color:#0f6e8c;">{{.Code}}</div>{{end}}
-{{if .ButtonURL}}<p style="margin:24px 0 0;"><a href="{{.ButtonURL}}" style="display:inline-block;padding:13px 24px;background:#0f6e8c;border-radius:10px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">{{.ButtonText}}</a></p>{{end}}
+{{if .Code}}<div style="margin:24px 0 0;padding:18px;background:#e4f3eb;border-radius:12px;text-align:center;font-size:34px;font-weight:700;letter-spacing:10px;color:#0b7a4b;">{{.Code}}</div>{{end}}
+{{if .ButtonURL}}<p style="margin:24px 0 0;"><a href="{{.ButtonURL}}" style="display:inline-block;padding:13px 24px;background:#0b7a4b;border-radius:10px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">{{.ButtonText}}</a></p>{{end}}
 {{if .Footnote}}<p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#6b7687;">{{.Footnote}}</p>{{end}}
 </td></tr>
 <tr><td style="padding:18px 28px;border-top:1px solid #dce3ea;font-size:12px;line-height:18px;color:#6b7687;">

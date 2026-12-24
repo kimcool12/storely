@@ -7,7 +7,7 @@ import Icon from "@/components/ui/Icon/Icon";
 import { api, uploadPhoto } from "@/lib/api";
 import {
   SWATCHES,
-  TEAL,
+  BRAND_GREEN,
   contrastWithWhite,
   normalizeHex,
 } from "@/lib/branding";
@@ -17,7 +17,7 @@ import styles from "./AppearanceView.module.scss";
 export default function AppearanceView({ store, stores, paid }) {
   const router = useRouter();
 
-  const startColor = normalizeHex(store.brand_color) ?? TEAL;
+  const startColor = normalizeHex(store.brand_color) ?? BRAND_GREEN;
   const [name, setName] = useState(store.name);
   const [color, setColor] = useState(startColor);
   const [hexText, setHexText] = useState(startColor.slice(1));
@@ -391,9 +391,9 @@ export default function AppearanceView({ store, stores, paid }) {
         size="large"
         variant="secondary"
         full
-        onClick={() => pickColor(TEAL)}
+        onClick={() => pickColor(BRAND_GREEN)}
       >
-        Reset to Storely teal
+        Reset to Storely green
       </Button>
     </form>
   );
