@@ -180,6 +180,12 @@ type credentials struct {
 	Password string `json:"password"`
 	Captcha  string `json:"captcha_token"`
 	Token    string `json:"token"`
+	Code     string `json:"code"`
+}
+
+// codeAllowed stops anyone filling a stranger’s inbox with codes.
+func (s *Server) codeAllowed(email string) bool {
+	return s.limits.allow("code:"+strings.ToLower(strings.TrimSpace(email)), 5, time.Hour)
 }
 
 func (s *Server) api(route func(string, http.HandlerFunc)) {
@@ -197,11 +203,35 @@ func (s *Server) api(route func(string, http.HandlerFunc)) {
 		if err := s.human(r, in.Captcha); err != nil {
 			return nil, err
 		}
-		t, err := sh.SignUp(r.Context(), in.FullName, in.Email, in.Password)
+		if !s.codeAllowed(in.Email) {
+			return nil, tooMany
+		}
+		t, err := sh.StartSignUp(r.Context(), in.FullName, in.Email, in.Password)
+		return map[string]string{"token": t}, err
+	}))
+	route("POST /api/auth/verify", s.json(func(w http.ResponseWriter, r *http.Request) (any, error) {
+		in, err := decode[credentials](r)
+		if err != nil {
+			return nil, err
+		}
+		if !s.perIP("code", s.ip(r), 30) {
+			return nil, tooMany
+		}
+		t, err := sh.VerifySignUp(r.Context(), in.Token, in.Code)
 		if err == nil {
 			s.loggedIn(w, t)
 		}
 		return nil, err
+	}))
+	route("POST /api/auth/resend", s.json(func(w http.ResponseWriter, r *http.Request) (any, error) {
+		in, err := decode[credentials](r)
+		if err != nil {
+			return nil, err
+		}
+		if !s.perIP("resend", s.ip(r), 15) {
+			return nil, tooMany
+		}
+		return nil, sh.ResendCode(r.Context(), in.Token)
 	}))
 	route("POST /api/auth/login", s.json(func(w http.ResponseWriter, r *http.Request) (any, error) {
 		in, err := decode[credentials](r)
@@ -241,21 +271,24 @@ func (s *Server) api(route func(string, http.HandlerFunc)) {
 		if err != nil {
 			return nil, err
 		}
-		if !s.perIP("forgot", s.ip(r), 5) ||
-			!s.limits.allow("forgot:"+strings.ToLower(in.Email), 3, time.Hour) {
+		if !s.perIP("forgot", s.ip(r), 5) || !s.codeAllowed(in.Email) {
 			return nil, tooMany
 		}
 		if err := s.human(r, in.Captcha); err != nil {
 			return nil, err
 		}
-		return nil, sh.ForgotPassword(r.Context(), in.Email)
+		t, err := sh.ForgotPassword(r.Context(), in.Email)
+		return map[string]string{"token": t}, err
 	}))
 	route("POST /api/auth/reset", s.json(func(w http.ResponseWriter, r *http.Request) (any, error) {
 		in, err := decode[credentials](r)
 		if err != nil {
 			return nil, err
 		}
-		t, err := sh.ResetPassword(r.Context(), in.Token, in.Password)
+		if !s.perIP("code", s.ip(r), 30) {
+			return nil, tooMany
+		}
+		t, err := sh.ResetPassword(r.Context(), in.Token, in.Code, in.Password)
 		if err == nil {
 			s.loggedIn(w, t)
 		}

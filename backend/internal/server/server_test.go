@@ -23,6 +23,7 @@ import (
 	"storely/internal/bot"
 	"storely/internal/config"
 	"storely/internal/db"
+	"storely/internal/mail"
 	"storely/internal/server"
 	"storely/internal/shop"
 	wa "storely/internal/whatsapp"
@@ -67,7 +68,43 @@ func newShop(t *testing.T) *shop.Shop {
 		}
 	}
 	pool.Reset() // cached statements point at the dropped schema
-	return &shop.Shop{DB: pool, WebURL: "https://example.test"}
+	box := &inbox{codes: map[string]string{}}
+	inboxes.Store(t, box)
+	return &shop.Shop{DB: pool, WebURL: "https://example.test", Mail: box.take}
+}
+
+var inboxes sync.Map
+
+type inbox struct {
+	mu    sync.Mutex
+	codes map[string]string // by address: the latest code sent there
+}
+
+func (b *inbox) take(m mail.Message) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if m.Code != "" {
+		b.codes[m.To] = m.Code
+	}
+	return nil
+}
+
+func code(t *testing.T, sh *shop.Shop, email string) string {
+	sh.Wait()
+	v, _ := inboxes.Load(t)
+	b := v.(*inbox)
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.codes[email]
+}
+
+// signup does both steps: the details, then the emailed code.
+func (c *client) signup(sh *shop.Shop, body string) {
+	c.t.Helper()
+	var in struct{ Email string }
+	json.Unmarshal([]byte(body), &in)
+	token := c.do("POST", "/api/auth/signup", body, 200)["token"].(string)
+	c.do("POST", "/api/auth/verify", fmt.Sprintf(`{"token":%q,"code":%q}`, token, code(c.t, sh, in.Email)), 200)
 }
 
 type client struct {
@@ -140,7 +177,7 @@ func TestSellerAndBuyer(t *testing.T) {
 	buyer := &client{t: t, h: h}
 
 	seller.do("GET", "/api/me", "", 401)
-	seller.do("POST", "/api/auth/signup", sellerJSON, 200)
+	seller.signup(sh, sellerJSON)
 	if !seller.cookie.HttpOnly || !seller.cookie.Secure {
 		t.Fatal("session cookie must be HttpOnly and Secure")
 	}
@@ -154,7 +191,7 @@ func TestSellerAndBuyer(t *testing.T) {
 
 	seller.upload("/api/stores/"+storeID+"/uploads", "file", nil, []byte("<html>"), 400)
 	image := seller.upload("/api/stores/"+storeID+"/uploads", "file", nil, jpeg, 200)["url"].(string)
-	stranger.do("POST", "/api/auth/signup", strings.Replace(sellerJSON, "ada@", "eve@", 1), 200)
+	stranger.signup(sh, strings.Replace(sellerJSON, "ada@", "eve@", 1))
 	stranger.upload("/api/stores/"+storeID+"/uploads", "file", nil, jpeg, 404)
 
 	seller.do("POST", "/api/products", `{"store_id":"`+storeID+`","name":"x","price":1,"image_url":"/uploads/`+storeID+`/../../secret.jpg"}`, 400)
@@ -217,7 +254,7 @@ func TestBachsPayment(t *testing.T) {
 		BachsURL: bachs.URL, BachsWebhookSecret: "whsec"}, sh, &bot.Bot{Shop: sh, Out: &recorder{}})
 	defer app.Close()
 	seller := &client{t: t, h: app.Routes()}
-	seller.do("POST", "/api/auth/signup", sellerJSON, 200)
+	seller.signup(sh, sellerJSON)
 
 	seller.do("POST", "/api/billing/checkout", `{"plan":"free","months":1}`, 400)
 	got := seller.do("POST", "/api/billing/checkout", `{"plan":"pro","months":2}`, 200)
@@ -270,7 +307,7 @@ func TestBotShoppingAndWebhook(t *testing.T) {
 	h := app.Routes()
 
 	owner := &client{t: t, h: h}
-	owner.do("POST", "/api/auth/signup", sellerJSON, 200)
+	owner.signup(sh, sellerJSON)
 	storeID := owner.do("POST", "/api/stores", storeJSON, 200)["id"].(string)
 	var first string
 	for i := 1; i <= 10; i++ {
@@ -386,4 +423,47 @@ func TestFakeAddressDoesNotBypassLoginLimit(t *testing.T) {
 			t.Fatal(i, res.Code)
 		}
 	}
+}
+
+func TestEmailCodes(t *testing.T) {
+	sh := newShop(t)
+	app := server.New(config.Config{WebURL: "https://example.test"}, sh, &bot.Bot{Shop: sh, Out: &recorder{}})
+	defer app.Close()
+	user := &client{t: t, h: app.Routes()}
+	body := func(token, code string) string {
+		return fmt.Sprintf(`{"token":%q,"code":%q,"password":"another-password"}`, token, code)
+	}
+	wrong := func(right string) string {
+		if right == "000000" {
+			return "111111"
+		}
+		return "000000"
+	}
+	const email = "ada@example.com"
+
+	// no account exists until the code comes back
+	token := user.do("POST", "/api/auth/signup", sellerJSON, 200)["token"].(string)
+	user.do("POST", "/api/auth/login", `{"email":"ada@example.com","password":"long-password"}`, 401)
+	right := code(t, sh, email)
+	if len(right) != 6 {
+		t.Fatal("code:", right)
+	}
+	// five wrong guesses kill the request, even for the right code
+	for range 5 {
+		user.do("POST", "/api/auth/verify", body(token, wrong(right)), 400)
+	}
+	user.do("POST", "/api/auth/verify", body(token, right), 400)
+
+	user.signup(sh, sellerJSON)
+	user.do("GET", "/api/me", "", 200)
+
+	// a sign-up code cannot reset a password, and an unknown email looks the same
+	user.do("POST", "/api/auth/forgot", `{"email":"nobody@example.com"}`, 200)
+	token = user.do("POST", "/api/auth/forgot", `{"email":"ADA@example.com"}`, 200)["token"].(string)
+	right = code(t, sh, email)
+	user.do("POST", "/api/auth/verify", body(token, right), 400)
+	user.do("POST", "/api/auth/reset", body(token, wrong(right)), 400)
+	user.do("POST", "/api/auth/reset", body(token, right), 200)
+	user.do("POST", "/api/auth/reset", body(token, right), 400) // single use
+	user.do("POST", "/api/auth/login", `{"email":"ada@example.com","password":"another-password"}`, 200)
 }

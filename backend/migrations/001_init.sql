@@ -17,10 +17,19 @@ create table if not exists sessions (
   expires_at timestamptz not null
 );
 
-create table if not exists password_resets (
-  token_hash bytea primary key,
-  user_id    uuid not null references users on delete cascade,
-  expires_at timestamptz not null
+-- a sign-up or password reset waiting for its emailed code
+create table if not exists email_codes (
+  token_hash    bytea primary key,
+  purpose       text not null check (purpose in ('signup','reset')),
+  email         text not null,
+  full_name     text not null default '',
+  password_hash text not null default '',
+  user_id       uuid references users on delete cascade,
+  code_hash     bytea not null,
+  attempts      int not null default 0,
+  sends         int not null default 1,
+  sent_at       timestamptz not null default now(),
+  expires_at    timestamptz not null
 );
 
 create table if not exists stores (

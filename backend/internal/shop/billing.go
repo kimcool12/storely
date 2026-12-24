@@ -136,7 +136,7 @@ func (s *Shop) Housekeeping(ctx context.Context) error {
 	}
 	for _, q := range []string{
 		`delete from sessions where expires_at < now()`,
-		`delete from password_resets where expires_at < now()`,
+		`delete from email_codes where expires_at < now()`,
 		`delete from bot_messages where received_at < now() - interval '7 days'`,
 	} {
 		if _, err := s.DB.Exec(ctx, q); err != nil {
