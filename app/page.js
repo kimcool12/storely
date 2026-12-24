@@ -3,6 +3,7 @@ import Footer from "@/components/layout/Footer/Footer";
 import Hero from "@/components/landing/Hero";
 import Channels from "@/components/landing/Channels";
 import Steps from "@/components/landing/Steps";
+import Features from "@/components/landing/Features";
 import Trust from "@/components/home/Trust/Trust";
 import { display } from "@/components/landing/fonts";
 
@@ -19,6 +20,7 @@ export default function Home() {
       <Hero />
       <Channels />
       <Steps />
+      <Features />
       <Trust />
       <Footer />
     </main>
