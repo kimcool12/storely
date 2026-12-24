@@ -57,7 +57,7 @@ export default function ProfileView({
   }
 
   return (
-    <>
+    <div className={styles.board}>
       <h1 className={styles.title}>Profile</h1>
 
       <section className={styles.card}>
@@ -181,6 +181,6 @@ export default function ProfileView({
         <Icon name="logout" size={18} />
         Log out
       </button>
-    </>
+    </div>
   );
 }

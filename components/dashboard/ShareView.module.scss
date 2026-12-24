@@ -439,3 +439,28 @@
     transition: none;
   }
 }
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .board {
+    display: block;
+    columns: 2;
+    column-gap: 22px;
+
+    > * {
+      break-inside: avoid;
+      margin-bottom: 22px;
+    }
+
+    > .heading,
+    > .chips,
+    > .notice {
+      column-span: all;
+    }
+  }
+}

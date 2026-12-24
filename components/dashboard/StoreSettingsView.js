@@ -251,7 +251,7 @@ export default function StoreSettingsView({
   }
 
   return (
-    <>
+    <div className={styles.board}>
       <div className={styles.topbar}>
         <Link
           href="/dashboard/profile"
@@ -477,6 +477,6 @@ export default function StoreSettingsView({
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

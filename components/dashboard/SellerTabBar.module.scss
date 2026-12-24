@@ -53,3 +53,61 @@
   font-size: 11px;
   font-weight: 500;
 }
+
+.logo {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .sub {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .bar {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 248px;
+    max-width: none;
+    transform: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 16px;
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(90% 30% at 20% 100%, rgba(11, 122, 75, 0.5), transparent 70%),
+      #04150f;
+  }
+
+  .logo {
+    display: block;
+    padding: 0 10px 28px;
+  }
+
+  .tab {
+    flex: 0;
+    flex-direction: row;
+    gap: 14px;
+    padding: 13px 14px;
+    color: #a9c4b6;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+  }
+
+  .active,
+  .active:hover {
+    background: rgba(110, 231, 176, 0.16);
+    color: #6ee7b0;
+  }
+
+  .label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+}

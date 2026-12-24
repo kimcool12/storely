@@ -138,7 +138,7 @@ export default function ShareView({ stores }) {
   ];
 
   return (
-    <>
+    <div className={styles.board}>
       <header className={styles.heading}>
         <h1 className={styles.title}>Share</h1>
         <p className={styles.sub}>Get more buyers with your store link</p>
@@ -260,6 +260,6 @@ export default function ShareView({ stores }) {
           {toast}
         </div>
       )}
-    </>
+    </div>
   );
 }

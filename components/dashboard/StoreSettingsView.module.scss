@@ -425,3 +425,27 @@ $danger-border: #f4c7c3;
   font-weight: 600;
   white-space: nowrap;
 }
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .board {
+    display: block;
+    columns: 2;
+    column-gap: 22px;
+
+    > * {
+      break-inside: avoid;
+      margin-bottom: 22px;
+    }
+
+    > .topbar,
+    > .header {
+      column-span: all;
+    }
+  }
+}
