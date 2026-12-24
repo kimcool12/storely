@@ -25,7 +25,6 @@ import (
 	"storely/internal/mail"
 	"storely/internal/server"
 	"storely/internal/shop"
-	"storely/internal/storage"
 	wa "storely/internal/whatsapp"
 )
 
@@ -93,6 +92,10 @@ func run() error {
 	} else {
 		client := wa.New(cfg.GraphURL, cfg.WhatsAppToken, cfg.PhoneNumberID)
 		b.Out = client
+		b.Media = client.Media
+		sh.Notify = func(ctx context.Context, waID, text string, order int64) error {
+			return client.Send(ctx, waID, bot.Notice(text, order))
+		}
 		sh.BuyerText = func(ctx context.Context, waID, text string) error {
 			return client.Send(ctx, waID, wa.Message{Text: text})
 		}
@@ -110,7 +113,8 @@ func run() error {
 	}
 
 	app := server.New(cfg, sh, b)
-	slog.Info("pictures are stored on " + storage.New(cfg.Pictures()).Names())
+	b.Pictures = app.Pictures()
+	slog.Info("pictures are stored on " + b.Pictures.Names())
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           app.Routes(),

@@ -66,6 +66,9 @@ func New(cfg config.Config, sh *shop.Shop, bot Handler) *Server {
 	return s
 }
 
+// Pictures is where uploads are kept; the bot saves photos there too.
+func (s *Server) Pictures() *storage.Store { return s.pictures }
+
 // Close finishes queued messages. Call it after the HTTP server has stopped.
 func (s *Server) Close() {
 	for _, q := range s.queues {

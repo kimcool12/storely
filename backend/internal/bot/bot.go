@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"storely/internal/shop"
+	"storely/internal/storage"
 	wa "storely/internal/whatsapp"
 )
 
@@ -26,6 +27,9 @@ type Bot struct {
 	Shop   *shop.Shop
 	Out    wa.Sender
 	WebURL string
+	// Where sellers' photos go, and how to download them. Both may be nil.
+	Pictures *storage.Store
+	Media    func(ctx context.Context, id string) ([]byte, error)
 }
 
 type session struct {
@@ -37,6 +41,8 @@ type session struct {
 	Payment string      `json:"payment,omitempty"`
 	Ref     string      `json:"ref,omitempty"` // order being reviewed
 	Rating  int         `json:"rating,omitempty"`
+
+	seller
 }
 
 // chat is one incoming message being answered.
@@ -86,6 +92,9 @@ func (c *chat) route(in wa.Incoming) error {
 	text := strings.TrimSpace(in.Text)
 	lower := strings.ToLower(text)
 
+	if done, err := c.sellerMessage(in, text, lower); done {
+		return err
+	}
 	if in.Choice == "" {
 		if m := shopRe.FindStringSubmatch(text); m != nil {
 			return c.open(strings.ToLower(m[1]))
@@ -119,6 +128,8 @@ func (c *chat) route(in wa.Incoming) error {
 	c.s.Step = ""
 	action, arg, _ := strings.Cut(in.Choice, ":")
 	switch action {
+	case "s":
+		return c.sellerChoice(arg)
 	case "browse":
 		offset, _ := strconv.Atoi(arg)
 		return c.browse(offset)
@@ -180,6 +191,10 @@ func (c *chat) load() (bool, error) {
 }
 
 func (c *chat) open(slug string) error {
+	c.s.Selling = false
+	if strings.HasPrefix(c.s.Step, sellerSteps) {
+		c.s.Step = ""
+	}
 	if slug != c.s.Store {
 		c.s.Store, c.s.Cart, c.s.Step = slug, nil, ""
 	}
