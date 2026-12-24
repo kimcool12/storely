@@ -4,7 +4,23 @@ import Icon from "@/components/ui/Icon/Icon";
 import styles from "./AuthParts.module.scss";
 
 export function AuthPage({ children }) {
-  return <main className={styles.page}>{children}</main>;
+  return (
+    <main className={styles.page}>
+      <aside className={styles.brand}>
+        <Logo reversed />
+        <div>
+          <p className={styles.pitch}>Your WhatsApp, now a real shop</p>
+          <ul>
+            <li>One link for your products</li>
+            <li>Orders arrive with the total worked out</li>
+            <li>A Verified badge earned from real deliveries</li>
+          </ul>
+        </div>
+        <p className={styles.small}>Free for your first 10 products.</p>
+      </aside>
+      <div className={styles.column}>{children}</div>
+    </main>
+  );
 }
 
 export function AuthStep({ children, onSubmit }) {

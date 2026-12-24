@@ -13,12 +13,80 @@
 
 .page {
   display: flex;
+  min-height: 100dvh;
+}
+
+.column {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 16px;
-  min-height: 100dvh;
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
   padding: 16px;
+}
+
+.brand {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .brand {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: 0 0 44%;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 100dvh;
+    padding: 48px clamp(40px, 4vw, 72px);
+    color: #f2fbf6;
+    background:
+      radial-gradient(60% 45% at 85% 20%, rgba(110, 231, 176, 0.3), transparent 70%),
+      radial-gradient(50% 45% at 10% 90%, rgba(11, 122, 75, 0.55), transparent 70%),
+      #04150f;
+
+    ul {
+      margin-top: 28px;
+      list-style: none;
+    }
+
+    li {
+      padding: 14px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #a9c4b6;
+    }
+  }
+
+  .column {
+    max-width: 520px;
+    padding: 48px 32px;
+  }
+
+  .step {
+    justify-content: center;
+  }
+
+  // buttons stay with the form instead of the bottom of a tall screen
+  .step > :global(.spacer) {
+    display: none;
+  }
+}
+
+.pitch {
+  max-width: 10em;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(36px, 3.6vw, 56px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.small {
+  font-size: 14px;
+  color: #a9c4b6;
 }
 
 .step {
@@ -90,8 +158,9 @@
 }
 
 .title {
-  font-size: 26px;
-  font-weight: 700;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 600;
+  line-height: 1.1;
   color: $text;
 }
 
