@@ -9,7 +9,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -54,7 +53,9 @@ type Shop struct {
 	DB     *pgxpool.Pool
 	WebURL string
 	// Optional ways of reaching people; nil switches that channel off.
-	Mail       func(mail.Message) error
+	Mail func(mail.Message) error
+	// Owns says whether a picture URL was saved here for that store.
+	Owns       func(storeID, url string) bool
 	SellerText func(ctx context.Context, number, store, order, total string) error
 	BuyerText  func(ctx context.Context, waID, text string) error
 
@@ -121,14 +122,6 @@ func Phone(input string) string {
 
 func validPhone(p string) bool { return len(p) >= 12 && len(p) <= 15 }
 
-// OwnUpload reports whether url is a file this server saved for that store.
-func OwnUpload(storeID, url string) bool {
-	name, ok := strings.CutPrefix(url, "/uploads/"+storeID+"/")
-	return ok && uploadName.MatchString(name)
-}
-
-var uploadName = regexp.MustCompile(`^[0-9a-f]{32}\.(jpg|png)$`)
-
 // Alert records something a seller should know and emails it to them.
 func (s *Shop) Alert(ctx context.Context, userID, title, body, link string) {
 	if _, err := s.DB.Exec(ctx, `insert into notifications (user_id, title, body, link) values ($1,$2,$3,$4)`,
@@ -176,4 +169,9 @@ func (s *Shop) Notifications(ctx context.Context, userID string) ([]Notification
 func (s *Shop) MarkRead(ctx context.Context, userID string) error {
 	_, err := s.DB.Exec(ctx, `update notifications set read_at = now() where user_id = $1 and read_at is null`, userID)
 	return err
+}
+
+// ownsPicture stops a seller pointing at someone else's picture or another site.
+func (s *Shop) ownsPicture(storeID, url string) bool {
+	return s.Owns != nil && s.Owns(storeID, url)
 }

@@ -25,6 +25,7 @@ import (
 	"storely/internal/mail"
 	"storely/internal/server"
 	"storely/internal/shop"
+	"storely/internal/storage"
 	wa "storely/internal/whatsapp"
 )
 
@@ -109,6 +110,7 @@ func run() error {
 	}
 
 	app := server.New(cfg, sh, b)
+	slog.Info("pictures are stored on " + storage.New(cfg.Pictures()).Names())
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           app.Routes(),

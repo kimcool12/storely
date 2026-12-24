@@ -123,7 +123,7 @@ func (in *StoreInput) UnmarshalJSON(raw []byte) error {
 }
 
 // values checks the fields that were sent and returns the columns to write.
-func (in StoreInput) values(st *Store) (map[string]any, error) {
+func (in StoreInput) values(s *Shop, st *Store) (map[string]any, error) {
 	out := map[string]any{}
 	text := func(column string, v *string, max int, what string) error {
 		if v == nil {
@@ -178,7 +178,7 @@ func (in StoreInput) values(st *Store) (map[string]any, error) {
 			out["brand_color"] = *c
 		}
 		if l := in.LogoURL; l != nil {
-			if *l != "" && !OwnUpload(st.ID, *l) {
+			if *l != "" && !s.ownsPicture(st.ID, *l) {
 				return nil, Bad("Upload your logo first.")
 			}
 			out["logo_url"] = *l
@@ -193,7 +193,7 @@ func (in StoreInput) values(st *Store) (map[string]any, error) {
 var slugTaken = &Error{http.StatusConflict, "slug_taken", "That link is taken. Try another."}
 
 func (s *Shop) CreateStore(ctx context.Context, u *User, in StoreInput) (string, error) {
-	v, err := in.values(nil)
+	v, err := in.values(s, nil)
 	if err != nil {
 		return "", err
 	}
@@ -238,7 +238,7 @@ func (s *Shop) UpdateStore(ctx context.Context, userID, storeID string, in Store
 	if err != nil {
 		return "", err
 	}
-	v, err := in.values(st)
+	v, err := in.values(s, st)
 	if err != nil || len(v) == 0 {
 		return "", err
 	}

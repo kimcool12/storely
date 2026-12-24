@@ -15,6 +15,7 @@ import (
 	"storely/internal/bachs"
 	"storely/internal/config"
 	"storely/internal/shop"
+	"storely/internal/storage"
 	wa "storely/internal/whatsapp"
 )
 
@@ -30,14 +31,16 @@ type Handler interface {
 }
 
 type Server struct {
-	cfg    config.Config
-	shop   *shop.Shop
-	pay    *bachs.Client // nil until a key is set
-	limits limiter
-	bot    Handler
-	times  timings
-	queues [workers]chan wa.Incoming
-	wg     sync.WaitGroup
+	cfg  config.Config
+	shop *shop.Shop
+	// where uploaded pictures go
+	pictures *storage.Store
+	pay      *bachs.Client // nil until a key is set
+	limits   limiter
+	bot      Handler
+	times    timings
+	queues   [workers]chan wa.Incoming
+	wg       sync.WaitGroup
 
 	mu    sync.Mutex
 	cache map[string]cached
@@ -50,6 +53,8 @@ type cached struct {
 
 func New(cfg config.Config, sh *shop.Shop, bot Handler) *Server {
 	s := &Server{cfg: cfg, shop: sh, bot: bot, cache: map[string]cached{}}
+	s.pictures = storage.New(cfg.Pictures())
+	sh.Owns = s.pictures.Owns
 	if cfg.BachsKey != "" {
 		s.pay = bachs.New(cfg.BachsURL, cfg.BachsKey)
 	}

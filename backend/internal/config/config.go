@@ -4,11 +4,13 @@ package config
 import (
 	"bufio"
 	"errors"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
 
 	"storely/internal/mail"
+	"storely/internal/storage"
 )
 
 type Config struct {
@@ -18,6 +20,8 @@ type Config struct {
 	TurnstileSecret string
 
 	Mail mail.Config
+
+	Storage storage.Config
 
 	BachsKey, BachsWebhookSecret, BachsURL string
 
@@ -68,6 +72,13 @@ func Load() (Config, error) {
 		UploadDir:       get("UPLOAD_DIR", "uploads"),
 		TrustedProxies:  proxies,
 		TurnstileSecret: os.Getenv("TURNSTILE_SECRET_KEY"),
+		Storage: storage.Config{
+			R2Account: os.Getenv("R2_ACCOUNT_ID"), R2Key: os.Getenv("R2_ACCESS_KEY_ID"),
+			R2Secret: os.Getenv("R2_SECRET_ACCESS_KEY"), R2Bucket: os.Getenv("R2_BUCKET"),
+			R2PublicURL:     os.Getenv("R2_PUBLIC_URL"),
+			CloudinaryCloud: os.Getenv("CLOUDINARY_CLOUD_NAME"), CloudinaryKey: os.Getenv("CLOUDINARY_API_KEY"),
+			CloudinarySecret: os.Getenv("CLOUDINARY_API_SECRET"),
+		},
 		Mail: mail.Config{
 			Host: os.Getenv("MAIL_HOST"), Port: get("MAIL_PORT", "587"),
 			User: os.Getenv("MAIL_USERNAME"), Password: os.Getenv("MAIL_PASSWORD"),
@@ -86,8 +97,20 @@ func Load() (Config, error) {
 		TemplateLang:       get("WHATSAPP_TEMPLATE_LANG", "en"),
 		MetricsToken:       os.Getenv("METRICS_TOKEN"),
 	}
+	// Cloudinary's dashboard gives all three in one line
+	if u, err := url.Parse(os.Getenv("CLOUDINARY_URL")); err == nil && u.Scheme == "cloudinary" {
+		c.Storage.CloudinaryCloud, c.Storage.CloudinaryKey = u.Host, u.User.Username()
+		c.Storage.CloudinarySecret, _ = u.User.Password()
+	}
 	if c.DatabaseURL == "" {
 		return c, errors.New("DATABASE_URL is not set (see backend/.env.example)")
 	}
 	return c, nil
+}
+
+// Pictures is where uploads go, with the local folder as the last resort.
+func (c Config) Pictures() storage.Config {
+	s := c.Storage
+	s.Dir = c.UploadDir
+	return s
 }

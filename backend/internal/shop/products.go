@@ -73,7 +73,7 @@ type ProductInput struct {
 }
 
 // apply copies the sent fields onto p and checks the result.
-func (in ProductInput) apply(p *Product) error {
+func (in ProductInput) apply(s *Shop, p *Product) error {
 	if in.Name != nil {
 		p.Name = clip(*in.Name, 80)
 	}
@@ -90,7 +90,7 @@ func (in ProductInput) apply(p *Product) error {
 		p.Available = *in.Available
 	}
 	if in.ImageURL != nil {
-		if *in.ImageURL != "" && !OwnUpload(p.StoreID, *in.ImageURL) {
+		if *in.ImageURL != "" && !s.ownsPicture(p.StoreID, *in.ImageURL) {
 			return Bad("Upload the photo first.")
 		}
 		p.ImageURL = *in.ImageURL
@@ -110,7 +110,7 @@ func (s *Shop) CreateProduct(ctx context.Context, u *User, in ProductInput) (int
 		return 0, ErrInactive
 	}
 	p := Product{StoreID: st.ID, Available: true}
-	if err := in.apply(&p); err != nil {
+	if err := in.apply(s, &p); err != nil {
 		return 0, err
 	}
 	tx, err := s.DB.Begin(ctx)
@@ -145,7 +145,7 @@ func (s *Shop) UpdateProduct(ctx context.Context, userID string, id int64, in Pr
 		return "", err
 	}
 	before := p.ImageURL
-	if err := in.apply(p); err != nil {
+	if err := in.apply(s, p); err != nil {
 		return "", err
 	}
 	_, err = s.DB.Exec(ctx, `update products set name=$2, price=$3, category=$4, description=$5,

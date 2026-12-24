@@ -1,21 +1,19 @@
 package server
 
 import (
-	"crypto/rand"
-	"encoding/hex"
+	"context"
 	"errors"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
+	"time"
 
 	"storely/internal/shop"
 )
 
 const maxPhoto = 2 << 20
 
-// saveUpload stores the JPEG or PNG in a form field and returns its public path,
+// saveUpload stores the JPEG or PNG in a form field and returns its public URL,
 // or "" when no file was sent. The web app shrinks photos before sending.
 func (s *Server) saveUpload(r *http.Request, field, storeID string) (string, error) {
 	file, header, err := r.FormFile(field)
@@ -33,37 +31,33 @@ func (s *Server) saveUpload(r *http.Request, field, storeID string) (string, err
 	if header.Size > maxPhoto || len(data) > maxPhoto {
 		return "", shop.Bad("That photo is too large.")
 	}
-	ext := map[string]string{"image/jpeg": ".jpg", "image/png": ".png"}[http.DetectContentType(data)]
-	if ext == "" {
+	kind := http.DetectContentType(data)
+	if kind != "image/jpeg" && kind != "image/png" {
 		return "", shop.Bad("Please choose a photo.")
 	}
-	name := make([]byte, 16)
-	rand.Read(name)
-	dir := filepath.Join(s.cfg.UploadDir, storeID)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return "", err
-	}
-	name_ := hex.EncodeToString(name) + ext
-	if err := os.WriteFile(filepath.Join(dir, name_), data, 0o644); err != nil {
-		return "", err
-	}
-	return "/uploads/" + storeID + "/" + name_, nil
+	return s.pictures.Put(r.Context(), storeID, kind, data)
 }
 
-func (s *Server) removeUpload(path string) {
-	storeID, _, ok := strings.Cut(strings.TrimPrefix(path, "/uploads/"), "/")
-	if ok && shop.OwnUpload(storeID, path) && filepath.IsLocal(storeID) {
-		os.Remove(filepath.Join(s.cfg.UploadDir, filepath.FromSlash(strings.TrimPrefix(path, "/uploads/"))))
-	}
+// Removing old pictures happens after the reply, so nobody waits for it.
+func (s *Server) removeUpload(url string) {
+	s.tidy(func(ctx context.Context) { s.pictures.Delete(ctx, url) })
 }
 
 func (s *Server) removeStoreUploads(storeID string) {
-	if storeID != "" && storeID != "." && filepath.IsLocal(storeID) {
-		os.RemoveAll(filepath.Join(s.cfg.UploadDir, storeID))
-	}
+	s.tidy(func(ctx context.Context) { s.pictures.DeleteStore(ctx, storeID) })
 }
 
-// files serves uploads, without directory listings.
+func (s *Server) tidy(f func(context.Context)) {
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		f(ctx)
+	}()
+}
+
+// files serves pictures kept on this server's disk, without directory listings.
 func (s *Server) files() http.Handler {
 	files := http.StripPrefix("/uploads/", http.FileServer(http.Dir(s.cfg.UploadDir)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
