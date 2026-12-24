@@ -1,29 +1,19 @@
 import { connection } from "next/server";
-import { getSellerContext } from "@/lib/seller";
+import { getMe, serverApi } from "@/lib/server";
 import ProductsView from "./ProductsView";
 
 export default async function ProductsPage() {
   await connection();
-  const { supabase, plan, stores } = await getSellerContext();
-
-  let products = [];
-  if (stores.length > 0) {
-    const { data } = await supabase
-      .from("products")
-      .select("id, store_id, name, price, category, available, image_url")
-      .in(
-        "store_id",
-        stores.map((s) => s.id),
-      )
-      .order("created_at", { ascending: false });
-    products = data ?? [];
-  }
+  const [{ user, stores }, products] = await Promise.all([
+    getMe(),
+    serverApi("/products"),
+  ]);
 
   return (
     <ProductsView
-      plan={plan}
-      stores={stores}
-      initialProducts={products.map((p) => ({
+      plan={user.plan}
+      stores={stores ?? []}
+      initialProducts={(products ?? []).map((p) => ({
         id: p.id,
         storeId: p.store_id,
         name: p.name,

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getSellerContext } from "@/lib/seller";
+import { getMe, serverApi } from "@/lib/server";
 import ProductForm from "@/components/dashboard/ProductForm";
 
 export default async function EditProductPage({ params }) {
@@ -8,31 +8,24 @@ export default async function EditProductPage({ params }) {
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
 
-  const { supabase, stores } = await getSellerContext();
-
-  const { data: p } = await supabase
-    .from("products")
-    .select(
-      "id, store_id, name, price, category, description, available, image_url",
-    )
-    .eq("id", id)
-    .maybeSingle();
-
-  // only the owner of the store can open the edit screen
-  if (!p || !stores.some((s) => s.id === p.store_id)) notFound();
+  // the API answers "not found" for another seller's product
+  const [{ stores }, p] = await Promise.all([
+    getMe(),
+    serverApi(`/products/${id}`),
+  ]);
 
   return (
     <ProductForm
-      stores={stores}
+      stores={stores ?? []}
       product={{
         id: p.id,
         storeId: p.store_id,
         name: p.name,
         price: p.price,
-        category: p.category ?? "",
-        description: p.description ?? "",
+        category: p.category,
+        description: p.description,
         available: p.available,
-        imageUrl: p.image_url ?? "",
+        imageUrl: p.image_url,
       }}
     />
   );

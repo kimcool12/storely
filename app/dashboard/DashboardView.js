@@ -1,15 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { SITE } from "@/lib/site";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import OrderCard from "@/components/dashboard/OrderCard";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import styles from "./page.module.scss";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
-
-const SITE = "storely.com";
 
 export default function DashboardView({
   sellerName,
@@ -18,10 +14,16 @@ export default function DashboardView({
   deliveredTotal,
   rating,
 }) {
-  const router = useRouter();
-  const [supabase] = useState(() => createClient());
   const [orders, setOrders] = useState(initialOrders);
   const [deliveredDelta, setDeliveredDelta] = useState(0);
+
+  // a new alert refreshes the page; use the fresh orders it brings
+  const [seenInitial, setSeenInitial] = useState(initialOrders);
+  if (initialOrders !== seenInitial) {
+    setSeenInitial(initialOrders);
+    setOrders(initialOrders);
+    setDeliveredDelta(0);
+  }
   const [filter, setFilter] = useState("all");
   const [linkSlug, setLinkSlug] = useState(stores[0]?.slug ?? "");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,28 +66,13 @@ export default function DashboardView({
     );
     if (status === "delivered") setDeliveredDelta((d) => d + 1);
 
-    const { error } = await supabase
-      .from("orders")
-      .update({
-        status,
-        delivered_at: status === "delivered" ? new Date().toISOString() : null,
-      })
-      .eq("id", id);
-
-    if (error) {
+    try {
+      await api(`/orders/${id}`, { method: "PATCH", body: { status } });
+    } catch (error) {
       setOrders(previous);
       if (status === "delivered") setDeliveredDelta((d) => d - 1);
-      setActionError(
-        isNetworkError(error)
-          ? NETWORK_MESSAGE
-          : "Couldn’t update the order. Please try again.",
-      );
+      setActionError(error.message);
     }
-    setActionError(
-      isNetworkError(error)
-        ? NETWORK_MESSAGE
-        : "Couldn’t update the order. Please try again.",
-    );
   }
 
   async function copyLink() {
@@ -114,12 +101,6 @@ export default function DashboardView({
       "_blank",
       "noopener,noreferrer",
     );
-  }
-
-  async function logOut() {
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
   }
 
   return (
@@ -243,9 +224,6 @@ export default function DashboardView({
 
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Recent orders</h2>
-        <Link href="/dashboard/orders" className={styles.viewAll}>
-          View all
-        </Link>
       </div>
 
       {stores.length > 1 && (
@@ -293,10 +271,6 @@ export default function DashboardView({
           ))
         )}
       </div>
-
-      {/* <button type="button" className={styles.logout} onClick={logOut}>
-        Log out
-      </button> */}
     </>
   );
 }

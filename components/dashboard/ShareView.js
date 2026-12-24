@@ -1,17 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
+import { SITE } from "@/lib/site";
 import QRCode from "qrcode";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import styles from "./ShareView.module.scss";
 
-const SITE = "storely.com";
-
 export default function ShareView({ stores }) {
   const [storeId, setStoreId] = useState(stores[0]?.id ?? "");
   const [qr, setQr] = useState("");
   const [toast, setToast] = useState("");
-  const [soon, setSoon] = useState(false);
 
   const store = stores.find((s) => s.id === storeId) ?? stores[0];
   const slug = store?.slug;
@@ -219,36 +217,6 @@ export default function ShareView({ stores }) {
             Download
           </button>
         </div>
-      </section>
-
-      <section className={styles.catalog}>
-        <div className={styles.catalogTop}>
-          <div className={styles.catalogIcon}>
-            <Icon name="sparkle" size={22} />
-          </div>
-          <div className={styles.catalogText}>
-            <div className={styles.catalogTitleRow}>
-              <p className={styles.catalogTitle}>Bring your WhatsApp catalog</p>
-              <span className={styles.newPill}>New</span>
-            </div>
-            <p className={styles.catalogDesc}>
-              Connect WhatsApp and let our AI add your products for you.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          className={styles.connectButton}
-          onClick={() => setSoon(true)}
-        >
-          <Icon name="chat-white" size={18} />
-          Connect WhatsApp
-        </button>
-        {soon && (
-          <p className={styles.soon} role="status">
-            Coming soon. For now, add products from the Products tab.
-          </p>
-        )}
       </section>
 
       <section className={styles.shareTo}>

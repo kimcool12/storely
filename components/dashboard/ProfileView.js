@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/formatPrice";
 import { PLAN_NAMES, PLAN_PRICES, STORE_LIMITS } from "@/lib/plans";
 import styles from "./ProfileView.module.scss";
@@ -15,11 +15,7 @@ function SettingsRow({ icon, label, value, href }) {
       <Icon name={icon} size={20} />
       <span className={styles.rowLabel}>{label}</span>
       {value && <span className={styles.rowValue}>{value}</span>}
-      {href ? (
-        <Icon name="chev" size={18} />
-      ) : (
-        <span className={styles.soon}>Soon</span>
-      )}
+      {href && <Icon name="chev" size={18} />}
     </>
   );
 
@@ -43,7 +39,6 @@ export default function ProfileView({
   stores,
 }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
 
   const limit = STORE_LIMITS[plan];
   const finite = Number.isFinite(limit);
@@ -54,11 +49,10 @@ export default function ProfileView({
   if (price > 0) {
     planLine = `${formatPrice(price)} / month`;
     if (endsOn) planLine += ` · ${expired ? "Ended" : "Ends"} ${endsOn}`;
-    else planLine += " · Billed monthly";
   }
 
   async function logOut() {
-    await supabase.auth.signOut();
+    await api("/auth/logout", { method: "POST" }).catch(() => {});
     router.push("/login");
     router.refresh();
   }
@@ -110,7 +104,7 @@ export default function ProfileView({
         </div>
 
         <div className={styles.planActions}>
-          <Button href="/pricing" size="compact">
+          <Button href="/dashboard/billing" size="compact">
             Manage plan
           </Button>
           <Button href="/pricing" size="compact" variant="secondary">
@@ -180,8 +174,8 @@ export default function ProfileView({
           label="Personal details"
           href="/dashboard/profile/edit"
         />
-        <SettingsRow icon="bell" label="Notifications" />
-        <SettingsRow icon="help" label="Help and support" />
+        <SettingsRow icon="help" label="Reviews" href="/dashboard/reviews" />
+        <SettingsRow icon="bell" label="Alerts" href="/dashboard/alerts" />
       </section>
 
       <button type="button" className={styles.logout} onClick={logOut}>

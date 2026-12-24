@@ -1,22 +1,10 @@
 import { connection } from "next/server";
-import { getSellerContext } from "@/lib/seller";
+import { getMe } from "@/lib/server";
 import EditProfileForm from "@/components/dashboard/EditProfileForm";
 
 export default async function EditProfilePage() {
   await connection();
-  const { supabase, user } = await getSellerContext();
+  const { user } = await getMe();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  return (
-    <EditProfileForm
-      userId={user.id}
-      fullName={profile?.full_name ?? ""}
-      email={user.email}
-    />
-  );
+  return <EditProfileForm fullName={user.full_name} email={user.email} />;
 }
