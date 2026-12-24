@@ -4,7 +4,7 @@ import Hero from "@/components/landing/Hero";
 import Channels from "@/components/landing/Channels";
 import Steps from "@/components/landing/Steps";
 import Features from "@/components/landing/Features";
-import Trust from "@/components/home/Trust/Trust";
+import TrustRules from "@/components/landing/TrustRules";
 import { display } from "@/components/landing/fonts";
 
 export const metadata = {
@@ -21,7 +21,7 @@ export default function Home() {
       <Channels />
       <Steps />
       <Features />
-      <Trust />
+      <TrustRules />
       <Footer />
     </main>
   );
