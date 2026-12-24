@@ -1,0 +1,56 @@
+.art {
+  --tone: #0b7a4b;
+  --wash: #dff2e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 14px;
+  background: radial-gradient(circle at 30% 20%, #fff, var(--wash) 75%);
+
+  svg {
+    width: 68%;
+    height: 68%;
+    fill: var(--tone);
+    filter: drop-shadow(0 6px 6px rgba(4, 21, 15, 0.18));
+  }
+}
+
+.cut {
+  fill: var(--wash);
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.headphones,
+.speaker {
+  --tone: #16352a;
+  --wash: #e3ebe7;
+}
+
+.case,
+.bag {
+  --tone: #b4572c;
+  --wash: #fbe9df;
+}
+
+.shirt {
+  --tone: #2f5fb3;
+  --wash: #e4ecfa;
+}
+
+.shoe {
+  --tone: #6a3fa0;
+  --wash: #efe7f8;
+}
+
+.jar {
+  --tone: #9a7200;
+  --wash: #faf0cf;
+}
