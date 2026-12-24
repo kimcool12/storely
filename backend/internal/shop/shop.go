@@ -58,6 +58,8 @@ type Shop struct {
 	Owns       func(storeID, url string) bool
 	SellerText func(ctx context.Context, number, store, order, total string) error
 	BuyerText  func(ctx context.Context, waID, text string) error
+	// Notify messages a linked seller; order is non-zero for a new order.
+	Notify func(ctx context.Context, waID, text string, order int64) error
 
 	bg sync.WaitGroup
 }
@@ -122,8 +124,40 @@ func Phone(input string) string {
 
 func validPhone(p string) bool { return len(p) >= 12 && len(p) <= 15 }
 
-// Alert records something a seller should know and emails it to them.
+// Alert records something a seller should know, emails it, and messages their
+// linked WhatsApp.
 func (s *Shop) Alert(ctx context.Context, userID, title, body, link string) {
+	s.alert(ctx, userID, title, body, link)
+	s.ping(userID, title+"\n"+body, 0, nil)
+}
+
+// ping messages the seller's linked number if WhatsApp still allows a free-form
+// message (24 hours from their last one); otherwise it runs fallback.
+func (s *Shop) ping(userID, text string, order int64, fallback func(context.Context) error) {
+	if s.Notify == nil && fallback == nil {
+		return
+	}
+	s.later("seller WhatsApp alert", func(ctx context.Context) error {
+		if s.Notify != nil {
+			var waID string
+			err := s.DB.QueryRow(ctx, `select u.wa_id from users u join bot_sessions b on b.wa_id = u.wa_id
+				where u.id = $1 and b.last_inbound > now() - interval '23 hours'`, userID).Scan(&waID)
+			if err == nil {
+				return s.Notify(ctx, waID, text, order)
+			}
+			if notFound(err) != ErrNotFound {
+				return err
+			}
+		}
+		if fallback != nil {
+			return fallback(ctx)
+		}
+		return nil
+	})
+}
+
+// alert saves the notification and emails it.
+func (s *Shop) alert(ctx context.Context, userID, title, body, link string) {
 	if _, err := s.DB.Exec(ctx, `insert into notifications (user_id, title, body, link) values ($1,$2,$3,$4)`,
 		userID, title, body, link); err != nil {
 		slog.Error("alert not saved", "err", err)

@@ -58,9 +58,13 @@ func (s *Shop) sendCode(purpose, email, code string) {
 		Heading: "Confirm your email",
 		Text:    "Enter this code to finish creating your Storely account.",
 	}
-	if purpose == "reset" {
+	switch purpose {
+	case "reset":
 		m.Heading = "Reset your password"
 		m.Text = "Enter this code to set a new password."
+	case "whatsapp":
+		m.Heading = "Link your WhatsApp"
+		m.Text = "Send this code in your Storely WhatsApp chat to manage your shop from there."
 	}
 	m.Footnote = fmt.Sprintf("The code works for %d minutes. If you didn’t ask for it, ignore this email. Never share it with anyone.", codeMinutes)
 	s.later(purpose+" email", func(context.Context) error { return s.Mail(m) })
@@ -203,7 +207,8 @@ func (s *Shop) ResetPassword(ctx context.Context, t, code, password string) (ses
 	if err != nil {
 		return "", err
 	}
-	if _, err := s.DB.Exec(ctx, `update users set password_hash = $2 where id = $1`, p.userID, string(hash)); err != nil {
+	// a reset also removes a linked WhatsApp, in case that is how someone got in
+	if _, err := s.DB.Exec(ctx, `update users set password_hash = $2, wa_id = null where id = $1`, p.userID, string(hash)); err != nil {
 		return "", err
 	}
 	if _, err := s.DB.Exec(ctx, `delete from sessions where user_id = $1`, p.userID); err != nil {

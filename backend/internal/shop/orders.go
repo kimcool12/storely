@@ -97,13 +97,16 @@ func (s *Shop) PlaceOrder(ctx context.Context, o NewOrder) (number int64, ref st
 		return 0, "", err
 	}
 
-	s.Alert(ctx, st.OwnerID, fmt.Sprintf("New order #%d", number),
-		fmt.Sprintf("%s ordered from %s. Total %s.", name, st.Name, Naira(total)), "/dashboard")
+	title := fmt.Sprintf("New order #%d", number)
+	body := fmt.Sprintf("%s ordered from %s. Total %s.", name, st.Name, Naira(total))
+	s.alert(ctx, st.OwnerID, title, body, "/dashboard")
+	var template func(context.Context) error
 	if s.SellerText != nil {
-		s.later("seller WhatsApp alert", func(ctx context.Context) error {
+		template = func(ctx context.Context) error {
 			return s.SellerText(ctx, st.WhatsApp, st.Name, strconv.FormatInt(number, 10), Naira(total))
-		})
+		}
 	}
+	s.ping(st.OwnerID, title+"\n"+body, number, template)
 	return number, fmt.Sprintf("%d-%s", number, private), nil
 }
 

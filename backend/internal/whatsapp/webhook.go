@@ -8,9 +8,10 @@ import (
 	"strings"
 )
 
-// Incoming is one message from a user. Choice is the id of a tapped button or row.
+// Incoming is one message from a user. Choice is the id of a tapped button or
+// row; Image is the media id of a sent photo, with its caption in Text.
 type Incoming struct {
-	ID, From, Text, Choice string
+	ID, From, Text, Choice, Image string
 }
 
 // ValidSignature proves a webhook really came from Meta.
@@ -36,6 +37,7 @@ func Parse(body []byte, phoneNumberID string) ([]Incoming, error) {
 					Messages []struct {
 						ID, From, Type string
 						Text           struct{ Body string }
+						Image          struct{ ID, Caption string }
 						Interactive    struct {
 							ButtonReply struct{ ID string } `json:"button_reply"`
 							ListReply   struct{ ID string } `json:"list_reply"`
@@ -56,7 +58,7 @@ func Parse(body []byte, phoneNumberID string) ([]Incoming, error) {
 			}
 			for _, m := range c.Value.Messages {
 				choice := m.Interactive.ButtonReply.ID + m.Interactive.ListReply.ID
-				out = append(out, Incoming{ID: m.ID, From: m.From, Text: m.Text.Body, Choice: choice})
+				out = append(out, Incoming{ID: m.ID, From: m.From, Text: m.Text.Body + m.Image.Caption, Choice: choice, Image: m.Image.ID})
 			}
 		}
 	}

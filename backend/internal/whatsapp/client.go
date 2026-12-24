@@ -125,6 +125,45 @@ func (c *Client) SendTemplate(ctx context.Context, to, name, lang string, params
 			"components": []obj{{"type": "body", "parameters": p}}}})
 }
 
+// MaxMedia is the largest photo we will download.
+const MaxMedia = 5 << 20
+
+// Media downloads a photo someone sent: Meta gives its address first, and both
+// requests need the token.
+func (c *Client) Media(ctx context.Context, id string) ([]byte, error) {
+	get := func(address string, limit int64) ([]byte, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+		res, err := c.HTTP.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		defer res.Body.Close()
+		if res.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("whatsapp media %d", res.StatusCode)
+		}
+		data, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
+		if err == nil && int64(len(data)) > limit {
+			err = fmt.Errorf("whatsapp media is larger than %d bytes", limit)
+		}
+		return data, err
+	}
+	raw, err := get(c.URL+"/"+url.PathEscape(id), 1<<16)
+	if err != nil {
+		return nil, err
+	}
+	var info struct {
+		URL string `json:"url"`
+	}
+	if err := json.Unmarshal(raw, &info); err != nil {
+		return nil, err
+	}
+	return get(info.URL, MaxMedia)
+}
+
 // ShareLink opens a chat with number, with text ready to send.
 func ShareLink(number, text string) string {
 	return "https://wa.me/" + number + "?text=" + url.QueryEscape(text)

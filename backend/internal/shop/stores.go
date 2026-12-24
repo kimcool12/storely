@@ -15,7 +15,7 @@ import (
 var (
 	slugRe     = regexp.MustCompile(`^[a-z0-9-]{3,40}$`)
 	colorRe    = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
-	categories = []string{"Fashion", "Gadgets", "Food", "Beauty", "Other"}
+	Categories = []string{"Fashion", "Gadgets", "Food", "Beauty", "Other"}
 )
 
 type Store struct {
@@ -149,7 +149,7 @@ func (in StoreInput) values(s *Shop, st *Store) (map[string]any, error) {
 		out["slug"] = *in.Slug
 	}
 	if in.Category != nil {
-		if !slices.Contains(categories, *in.Category) {
+		if !slices.Contains(Categories, *in.Category) {
 			return nil, Bad("Pick a category.")
 		}
 		out["category"] = *in.Category

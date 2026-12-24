@@ -142,3 +142,9 @@ create table if not exists bot_orders (
   created_at timestamptz not null default now()
 );
 create index if not exists bot_orders_wa_idx on bot_orders (wa_id, created_at desc);
+
+-- a seller's own WhatsApp number, once they have proved the account is theirs
+alter table users add column if not exists wa_id text;
+create unique index if not exists users_wa_idx on users (wa_id);
+alter table email_codes drop constraint if exists email_codes_purpose_check;
+alter table email_codes add constraint email_codes_purpose_check check (purpose in ('signup','reset','whatsapp'));
