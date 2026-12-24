@@ -275,3 +275,30 @@
     transition: none;
   }
 }
+
+.layout,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .photo {
+    position: sticky;
+    top: 24px;
+    height: min(600px, 72vh);
+    border-radius: 28px;
+  }
+
+  .name {
+    font-size: 38px;
+  }
+}

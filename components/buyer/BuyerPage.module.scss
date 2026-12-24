@@ -7,3 +7,15 @@
   margin: 0 auto;
   padding: 16px;
 }
+
+@media (min-width: 960px) {
+  .page {
+    max-width: 680px;
+    gap: 22px;
+    padding: 28px 24px 96px;
+  }
+
+  .wide {
+    max-width: 1180px;
+  }
+}

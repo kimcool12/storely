@@ -61,7 +61,7 @@ export default async function StorePage({ params }) {
 
   return (
     <BrandShell brand={store.brand}>
-      <BuyerPage>
+      <BuyerPage wide>
         <BuyerTopBar storeSlug={store.slug} />
 
         <section className={style.header}>

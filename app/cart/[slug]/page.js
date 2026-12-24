@@ -174,6 +174,8 @@ export default function CartPage() {
         </div>
         <h1 className={styles.title}>Your cart</h1>
 
+        <div className={styles.main}>
+
         <section className={styles.card}>
           <h2 className={styles.cardTitle}>Items</h2>
 
@@ -262,6 +264,8 @@ export default function CartPage() {
           ))}
         </section>
 
+        </div>
+        <div className={styles.aside}>
         {cart.length > 0 && (
           <section className={styles.card}>
             <div className={styles.row}>
@@ -318,6 +322,7 @@ export default function CartPage() {
             )}
           </>
         )}
+        </div>
       </main>
     </BrandShell>
   );
