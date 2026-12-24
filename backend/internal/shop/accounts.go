@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"storely/internal/mail"
 )
 
 const SessionLife = 30 * 24 * time.Hour
@@ -137,8 +139,9 @@ func (s *Shop) ForgotPassword(ctx context.Context, email string) error {
 	}
 	if s.Mail != nil {
 		s.later("reset email", func(context.Context) error {
-			return s.Mail(to, "Reset your Storely password",
-				"Open this link within an hour to set a new password:\n\n"+s.WebURL+"/reset-password?token="+t)
+			return s.Mail(mail.Message{To: to, Subject: "Reset your Storely password", Heading: "Reset your password",
+				Text:       "Open this link within an hour to set a new password.",
+				ButtonText: "Set a new password", ButtonURL: s.WebURL + "/reset-password?token=" + t})
 		})
 	}
 	return nil

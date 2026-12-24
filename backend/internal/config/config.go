@@ -7,6 +7,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"storely/internal/mail"
 )
 
 type Config struct {
@@ -15,7 +17,7 @@ type Config struct {
 
 	TurnstileSecret string
 
-	SMTPHost, SMTPPort, SMTPUser, SMTPPassword, MailFrom string
+	Mail mail.Config
 
 	BachsKey, BachsWebhookSecret, BachsURL string
 
@@ -60,17 +62,18 @@ func Load() (Config, error) {
 		return Config{}, errors.New("TRUSTED_PROXIES must be a number")
 	}
 	c := Config{
-		Port:               get("PORT", "8080"),
-		DatabaseURL:        os.Getenv("DATABASE_URL"),
-		WebURL:             strings.TrimRight(get("WEB_URL", "http://localhost:3000"), "/"),
-		UploadDir:          get("UPLOAD_DIR", "uploads"),
-		TrustedProxies:     proxies,
-		TurnstileSecret:    os.Getenv("TURNSTILE_SECRET_KEY"),
-		SMTPHost:           os.Getenv("SMTP_HOST"),
-		SMTPPort:           get("SMTP_PORT", "587"),
-		SMTPUser:           os.Getenv("SMTP_USER"),
-		SMTPPassword:       os.Getenv("SMTP_PASSWORD"),
-		MailFrom:           os.Getenv("MAIL_FROM"),
+		Port:            get("PORT", "8080"),
+		DatabaseURL:     os.Getenv("DATABASE_URL"),
+		WebURL:          strings.TrimRight(get("WEB_URL", "http://localhost:3000"), "/"),
+		UploadDir:       get("UPLOAD_DIR", "uploads"),
+		TrustedProxies:  proxies,
+		TurnstileSecret: os.Getenv("TURNSTILE_SECRET_KEY"),
+		Mail: mail.Config{
+			Host: os.Getenv("MAIL_HOST"), Port: get("MAIL_PORT", "587"),
+			User: os.Getenv("MAIL_USERNAME"), Password: os.Getenv("MAIL_PASSWORD"),
+			From: os.Getenv("MAIL_FROM_ADDRESS"), FromName: os.Getenv("MAIL_FROM_NAME"),
+			Encryption: os.Getenv("MAIL_ENCRYPTION"),
+		},
 		BachsKey:           os.Getenv("BACHS_SECRET_KEY"),
 		BachsWebhookSecret: os.Getenv("BACHS_WEBHOOK_SECRET"),
 		BachsURL:           os.Getenv("BACHS_API_URL"),

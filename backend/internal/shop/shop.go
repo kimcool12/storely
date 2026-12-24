@@ -17,6 +17,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"storely/internal/mail"
 )
 
 // Error is a problem the caller can show to the person.
@@ -52,7 +54,7 @@ type Shop struct {
 	DB     *pgxpool.Pool
 	WebURL string
 	// Optional ways of reaching people; nil switches that channel off.
-	Mail       func(to, subject, body string) error
+	Mail       func(mail.Message) error
 	SellerText func(ctx context.Context, number, store, order, total string) error
 	BuyerText  func(ctx context.Context, waID, text string) error
 
@@ -142,7 +144,8 @@ func (s *Shop) Alert(ctx context.Context, userID, title, body, link string) {
 		if err := s.DB.QueryRow(ctx, `select email from users where id = $1`, userID).Scan(&email); err != nil {
 			return err
 		}
-		return s.Mail(email, title, body+"\n\n"+s.WebURL+link)
+		return s.Mail(mail.Message{To: email, Subject: title, Heading: title, Text: body,
+			ButtonText: "Open Storely", ButtonURL: s.WebURL + link})
 	})
 }
 

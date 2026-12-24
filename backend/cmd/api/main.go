@@ -65,7 +65,7 @@ func run() error {
 	}
 
 	sh := &shop.Shop{DB: pool, WebURL: cfg.WebURL,
-		Mail: mail.Sender(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUser, cfg.SMTPPassword, cfg.MailFrom)}
+		Mail: mail.Sender(cfg.Mail)}
 	defer sh.Wait()
 	b := &bot.Bot{Shop: sh, WebURL: cfg.WebURL, Out: terminal{}}
 
@@ -102,7 +102,7 @@ func run() error {
 		}
 	}
 	if sh.Mail == nil {
-		slog.Warn("SMTP is not set: no alert or password-reset emails will be sent")
+		slog.Warn("email is not set: no codes or alerts will be sent (codes are logged on http:// only)")
 	}
 	if cfg.BachsKey == "" || cfg.BachsWebhookSecret == "" {
 		slog.Warn("Bachs keys are incomplete: plans cannot be paid for")
