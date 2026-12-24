@@ -1,0 +1,88 @@
+@use "../../styles/variables" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-3;
+}
+
+.title {
+  font-size: 22px;
+}
+
+.heading {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.text {
+  font-size: 14px;
+  color: $secondary-text;
+}
+
+.error {
+  font-size: 14px;
+  color: $error;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: $space-2;
+  padding: $space-4;
+  color: $text;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  font-size: 14px;
+  font-weight: 600;
+
+  select {
+    min-height: 48px;
+    padding: 0 $space-3;
+    font: inherit;
+    background: $card;
+    border: 1px solid $border;
+    border-radius: $radius-control;
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-3;
+  font-size: 14px;
+}
+
+.bell {
+  position: relative;
+  display: flex;
+  align-self: flex-end;
+  padding: $space-2;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+}
+
+.count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: $text-on-accent;
+  background: $error;
+  border-radius: $radius-pill;
+}
