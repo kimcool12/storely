@@ -1,29 +1,44 @@
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
-import { getMe, serverApi } from "@/lib/server";
+"use client";
+import { notFound, useParams } from "next/navigation";
+import Screen from "@/components/dashboard/Screen";
 import StoreSettingsView from "@/components/dashboard/StoreSettingsView";
+import Skeleton from "@/components/ui/Skeleton/Skeleton";
+import { useData } from "@/lib/cache";
 
-export default async function StoreSettingsPage({ params }) {
-  await connection();
-  const { slug } = await params;
-  const { user, stores } = await getMe();
-  const store = (stores ?? []).find((s) => s.slug === slug);
-  if (!store) notFound();
-
-  const [products, progress] = await Promise.all([
-    serverApi("/products"),
-    serverApi(`/stores/${store.id}/progress`),
-  ]);
+function Settings({ store, plan }) {
+  const products = useData("/products");
+  const progress = useData(`/stores/${store.id}/progress`);
 
   return (
-    <StoreSettingsView
-      key={store.slug}
-      store={store}
-      productCount={
-        (products ?? []).filter((p) => p.store_id === store.id).length
+    <Screen queries={[products, progress]} confirmed>
+      {(list, badge) => (
+        <StoreSettingsView
+          store={store}
+          productCount={(list ?? []).filter((p) => p.store_id === store.id).length}
+          progress={badge}
+          plan={plan}
+        />
+      )}
+    </Screen>
+  );
+}
+
+export default function StoreSettingsPage() {
+  const { slug } = useParams();
+  const me = useData("/me");
+  const store = me.data?.stores?.find((s) => s.slug === slug);
+  // only a confirmed list can say a store is missing (it may just be renamed)
+  if (!store && me.confirmed) notFound();
+
+  return (
+    <Screen queries={[me]}>
+      {({ user }) =>
+        store ? (
+          <Settings key={store.slug} store={store} plan={user.plan} />
+        ) : (
+          <Skeleton />
+        )
       }
-      progress={progress}
-      plan={user.plan}
-    />
+    </Screen>
   );
 }

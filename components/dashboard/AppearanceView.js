@@ -121,7 +121,6 @@ export default function AppearanceView({ store, stores, paid }) {
     setNewLogo(null);
     setLogoUrl(nextLogo);
     setSaved(true);
-    router.refresh();
   }
 
   const topBar = (

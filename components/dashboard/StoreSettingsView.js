@@ -135,7 +135,6 @@ export default function StoreSettingsView({
     if (editing === "slug") {
       router.replace(`/dashboard/profile/store/${result.value}`);
     }
-    router.refresh();
   }
 
   async function copyLink() {
@@ -169,7 +168,6 @@ export default function StoreSettingsView({
     }
 
     router.push("/dashboard/profile");
-    router.refresh();
   }
 
   function editor(key) {

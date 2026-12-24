@@ -1,13 +1,15 @@
-import { connection } from "next/server";
-import { getMe, serverApi } from "@/lib/server";
+"use client";
+import Screen from "@/components/dashboard/Screen";
 import BillingView from "@/components/dashboard/BillingView";
+import { useData } from "@/lib/cache";
 
-export default async function BillingPage() {
-  await connection();
-  const [{ user }, payments] = await Promise.all([
-    getMe(),
-    serverApi("/billing/payments"),
-  ]);
+export default function BillingPage() {
+  const me = useData("/me");
+  const payments = useData("/billing/payments");
 
-  return <BillingView user={user} payments={payments ?? []} />;
+  return (
+    <Screen queries={[me, payments]}>
+      {({ user }, list) => <BillingView user={user} payments={list ?? []} />}
+    </Screen>
+  );
 }

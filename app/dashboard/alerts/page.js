@@ -1,10 +1,14 @@
-import { connection } from "next/server";
-import { serverApi } from "@/lib/server";
+"use client";
+import Screen from "@/components/dashboard/Screen";
 import AlertsView from "@/components/dashboard/AlertsView";
+import { useData } from "@/lib/cache";
 
-export default async function AlertsPage() {
-  await connection();
-  const { items } = await serverApi("/notifications");
+export default function AlertsPage() {
+  const alerts = useData("/notifications");
 
-  return <AlertsView items={items ?? []} />;
+  return (
+    <Screen queries={[alerts]}>
+      {({ items }) => <AlertsView items={items ?? []} />}
+    </Screen>
+  );
 }

@@ -1,19 +1,15 @@
-import { connection } from "next/server";
-import { getMe, serverApi } from "@/lib/server";
+"use client";
+import { useMemo } from "react";
+import Screen from "@/components/dashboard/Screen";
+import { useData } from "@/lib/cache";
 import ProductsView from "./ProductsView";
 
-export default async function ProductsPage() {
-  await connection();
-  const [{ user, stores }, products] = await Promise.all([
-    getMe(),
-    serverApi("/products"),
-  ]);
-
-  return (
-    <ProductsView
-      plan={user.plan}
-      stores={stores ?? []}
-      initialProducts={(products ?? []).map((p) => ({
+export default function ProductsPage() {
+  const me = useData("/me");
+  const products = useData("/products");
+  const rows = useMemo(
+    () =>
+      (products.data ?? []).map((p) => ({
         id: p.id,
         storeId: p.store_id,
         name: p.name,
@@ -21,7 +17,19 @@ export default async function ProductsPage() {
         category: p.category,
         available: p.available,
         imageUrl: p.image_url,
-      }))}
-    />
+      })),
+    [products.data],
+  );
+
+  return (
+    <Screen queries={[me, products]}>
+      {({ user, stores }) => (
+        <ProductsView
+          plan={user.plan}
+          stores={stores ?? []}
+          initialProducts={rows}
+        />
+      )}
+    </Screen>
   );
 }

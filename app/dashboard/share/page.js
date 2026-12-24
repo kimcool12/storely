@@ -1,10 +1,14 @@
-import { connection } from "next/server";
-import { getMe } from "@/lib/server";
+"use client";
+import Screen from "@/components/dashboard/Screen";
 import ShareView from "@/components/dashboard/ShareView";
+import { useData } from "@/lib/cache";
 
-export default async function SharePage() {
-  await connection();
-  const { stores } = await getMe();
+export default function SharePage() {
+  const me = useData("/me");
 
-  return <ShareView stores={stores ?? []} />;
+  return (
+    <Screen queries={[me]}>
+      {({ stores }) => <ShareView stores={stores ?? []} />}
+    </Screen>
+  );
 }

@@ -32,7 +32,6 @@ export default function EditProfileForm({ fullName, email }) {
     }
 
     router.push("/dashboard/profile");
-    router.refresh();
   }
 
   return (

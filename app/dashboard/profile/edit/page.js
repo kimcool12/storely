@@ -1,10 +1,16 @@
-import { connection } from "next/server";
-import { getMe } from "@/lib/server";
+"use client";
+import Screen from "@/components/dashboard/Screen";
 import EditProfileForm from "@/components/dashboard/EditProfileForm";
+import { useData } from "@/lib/cache";
 
-export default async function EditProfilePage() {
-  await connection();
-  const { user } = await getMe();
+export default function EditProfilePage() {
+  const me = useData("/me");
 
-  return <EditProfileForm fullName={user.full_name} email={user.email} />;
+  return (
+    <Screen queries={[me]} confirmed>
+      {({ user }) => (
+        <EditProfileForm fullName={user.full_name} email={user.email} />
+      )}
+    </Screen>
+  );
 }

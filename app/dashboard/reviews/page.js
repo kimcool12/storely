@@ -1,21 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Button from "@/components/ui/Button/Button";
 import Stars from "@/components/buyer/Stars";
 import { api } from "@/lib/api";
+import { useData } from "@/lib/cache";
 import styles from "./page.module.scss";
 
 export default function SellerReviewsPage() {
-  const [reviews, setReviews] = useState(null);
   const [drafts, setDrafts] = useState({});
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    api("/reviews")
-      .then((list) => setReviews(list ?? []))
-      .catch((error) => setMessage(error.message));
-  }, []);
+  const { data, error: loadError } = useData("/reviews");
+  const reviews = data === undefined ? null : (data ?? []);
 
   async function save(review) {
     setBusyId(review.id);
@@ -27,9 +24,6 @@ export default function SellerReviewsPage() {
         method: "PUT",
         body: { reply },
       });
-      setReviews((list) =>
-        list.map((r) => (r.id === review.id ? { ...r, reply } : r)),
-      );
       setMessage("Reply saved.");
     } catch (error) {
       setMessage(error.message);
@@ -43,7 +37,9 @@ export default function SellerReviewsPage() {
         Back to dashboard
       </Button>
       <h1 className={styles.title}>Reviews</h1>
-      {message && <p role="status">{message}</p>}
+      {(message || loadError) && (
+        <p role="status">{message || loadError.message}</p>
+      )}
       {reviews?.length === 0 && <p>No reviews yet.</p>}
 
       {reviews?.map((review) => (

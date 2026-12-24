@@ -54,7 +54,6 @@ export default function ProfileView({
   async function logOut() {
     await api("/auth/logout", { method: "POST" }).catch(() => {});
     router.push("/login");
-    router.refresh();
   }
 
   return (

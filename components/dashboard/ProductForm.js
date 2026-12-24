@@ -120,7 +120,6 @@ export default function ProductForm({ stores, product, initialSlug, atLimit }) {
     }
 
     router.push("/dashboard/products");
-    router.refresh();
   }
 
   const topBar = (
