@@ -1,0 +1,90 @@
+// Package config reads settings from the environment and an optional .env file.
+package config
+
+import (
+	"bufio"
+	"errors"
+	"os"
+	"strconv"
+	"strings"
+)
+
+type Config struct {
+	Port, DatabaseURL, WebURL, UploadDir string
+	TrustedProxies                       int
+
+	TurnstileSecret string
+
+	SMTPHost, SMTPPort, SMTPUser, SMTPPassword, MailFrom string
+
+	BachsKey, BachsWebhookSecret, BachsURL string
+
+	WhatsAppToken, PhoneNumberID, AppSecret, VerifyToken string
+	GraphURL, SellerTemplate, TemplateLang               string
+
+	MetricsToken string
+}
+
+// loadFile sets variables from a .env file without overriding real ones.
+func loadFile(path string) {
+	f, err := os.Open(path)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	s := bufio.NewScanner(f)
+	for s.Scan() {
+		line := strings.TrimSpace(strings.TrimPrefix(s.Text(), "\ufeff"))
+		key, value, ok := strings.Cut(line, "=")
+		if !ok || strings.HasPrefix(line, "#") {
+			continue
+		}
+		key = strings.TrimSpace(key)
+		if os.Getenv(key) == "" {
+			os.Setenv(key, strings.Trim(strings.TrimSpace(value), `"'`))
+		}
+	}
+}
+
+func get(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func Load() (Config, error) {
+	loadFile(".env")
+	proxies, err := strconv.Atoi(get("TRUSTED_PROXIES", "0"))
+	if err != nil {
+		return Config{}, errors.New("TRUSTED_PROXIES must be a number")
+	}
+	c := Config{
+		Port:               get("PORT", "8080"),
+		DatabaseURL:        os.Getenv("DATABASE_URL"),
+		WebURL:             strings.TrimRight(get("WEB_URL", "http://localhost:3000"), "/"),
+		UploadDir:          get("UPLOAD_DIR", "uploads"),
+		TrustedProxies:     proxies,
+		TurnstileSecret:    os.Getenv("TURNSTILE_SECRET_KEY"),
+		SMTPHost:           os.Getenv("SMTP_HOST"),
+		SMTPPort:           get("SMTP_PORT", "587"),
+		SMTPUser:           os.Getenv("SMTP_USER"),
+		SMTPPassword:       os.Getenv("SMTP_PASSWORD"),
+		MailFrom:           os.Getenv("MAIL_FROM"),
+		BachsKey:           os.Getenv("BACHS_SECRET_KEY"),
+		BachsWebhookSecret: os.Getenv("BACHS_WEBHOOK_SECRET"),
+		BachsURL:           os.Getenv("BACHS_API_URL"),
+		WhatsAppToken:      os.Getenv("WHATSAPP_TOKEN"),
+		PhoneNumberID:      os.Getenv("WHATSAPP_PHONE_NUMBER_ID"),
+		AppSecret:          os.Getenv("WHATSAPP_APP_SECRET"),
+		VerifyToken:        os.Getenv("WHATSAPP_VERIFY_TOKEN"),
+		GraphURL:           strings.TrimRight(get("WHATSAPP_GRAPH_URL", "https://graph.facebook.com/v24.0"), "/"),
+		SellerTemplate:     os.Getenv("WHATSAPP_SELLER_TEMPLATE"),
+		TemplateLang:       get("WHATSAPP_TEMPLATE_LANG", "en"),
+		MetricsToken:       os.Getenv("METRICS_TOKEN"),
+	}
+	if c.DatabaseURL == "" {
+		return c, errors.New("DATABASE_URL is not set (see backend/.env.example)")
+	}
+	return c, nil
+}
