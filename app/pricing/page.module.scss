@@ -59,3 +59,21 @@
     padding-top: 124px;
   }
 }
+
+@media (min-width: 960px) {
+  .header {
+    align-items: center;
+    text-align: center;
+  }
+
+  .title {
+    font-size: 52px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .included {
+    margin-top: 24px;
+    padding-bottom: 72px;
+  }
+}

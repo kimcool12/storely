@@ -183,3 +183,16 @@
     animation: none;
   }
 }
+
+@media (min-width: 960px) {
+  // the three plans side by side, each as tall as the tallest
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-inline: max(20px, calc((100% - 1200px) / 2));
+
+    > * {
+      display: grid;
+    }
+  }
+}
