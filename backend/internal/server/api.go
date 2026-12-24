@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -71,8 +73,36 @@ func (s *Server) json(h handler) http.HandlerFunc {
 		if v == nil {
 			v = map[string]bool{"ok": true}
 		}
+		if !write {
+			respondRead(w, r, v, "private, no-cache")
+			return
+		}
 		respond(w, http.StatusOK, v)
 	}
+}
+
+// respondRead tags an answer with a fingerprint, so a browser or CDN that
+// already has it gets an empty "not modified" reply.
+func respondRead(w http.ResponseWriter, r *http.Request, v any, caching string) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		respondError(w, r, err)
+		return
+	}
+	writeTagged(w, r, body, caching)
+}
+
+func writeTagged(w http.ResponseWriter, r *http.Request, body []byte, caching string) {
+	sum := sha256.Sum256(body)
+	tag := `W/"` + hex.EncodeToString(sum[:12]) + `"`
+	w.Header().Set("ETag", tag)
+	w.Header().Set("Cache-Control", caching)
+	if r.Header.Get("If-None-Match") == tag {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(body)
 }
 
 func session(r *http.Request) string {
@@ -300,12 +330,8 @@ func (s *Server) api(route func(string, http.HandlerFunc)) {
 		if err != nil {
 			return nil, err
 		}
-		products, err := sh.MyProducts(r.Context(), u.ID)
-		if err != nil {
-			return nil, err
-		}
-		_, unread, err := sh.Notifications(r.Context(), u.ID)
-		return map[string]any{"user": u, "stores": stores, "product_count": len(products), "unread": unread}, err
+		products, unread, err := sh.Counts(r.Context(), u.ID)
+		return map[string]any{"user": u, "stores": stores, "product_count": products, "unread": unread}, err
 	}))
 	route("PATCH /api/me", s.user(func(r *http.Request, u *shop.User) (any, error) {
 		in, err := decode[credentials](r)
@@ -546,8 +572,8 @@ func (s *Server) publicStore(w http.ResponseWriter, r *http.Request) {
 		s.cache[slug] = hit
 		s.mu.Unlock()
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.Write(hit.body)
+	// a CDN in front may serve this for a few seconds, and refresh it behind the scenes
+	writeTagged(w, r, hit.body, "public, max-age=0, s-maxage=15, stale-while-revalidate=60")
 }
 
 func (s *Server) loadStore(ctx context.Context, slug string) ([]byte, error) {

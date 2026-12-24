@@ -425,6 +425,34 @@ func TestFakeAddressDoesNotBypassLoginLimit(t *testing.T) {
 	}
 }
 
+func TestUnchangedDataIsNotResent(t *testing.T) {
+	sh := newShop(t)
+	app := server.New(config.Config{WebURL: "https://example.test"}, sh, &bot.Bot{Shop: sh, Out: &recorder{}})
+	defer app.Close()
+	seller := &client{t: t, h: app.Routes()}
+	seller.signup(sh, sellerJSON)
+
+	get := func(tag string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("GET", "/api/me", nil)
+		req.AddCookie(seller.cookie)
+		req.Header.Set("If-None-Match", tag)
+		res := httptest.NewRecorder()
+		seller.h.ServeHTTP(res, req)
+		return res
+	}
+	first := get("")
+	if first.Code != 200 || first.Header().Get("Cache-Control") != "private, no-cache" {
+		t.Fatal(first.Code, first.Header())
+	}
+	if again := get(first.Header().Get("ETag")); again.Code != 304 || again.Body.Len() != 0 {
+		t.Fatal("expected not modified:", again.Code)
+	}
+	seller.do("PATCH", "/api/me", `{"full_name":"Ada Changed"}`, 200)
+	if after := get(first.Header().Get("ETag")); after.Code != 200 {
+		t.Fatal("changed data must be sent:", after.Code)
+	}
+}
+
 func TestEmailCodes(t *testing.T) {
 	sh := newShop(t)
 	app := server.New(config.Config{WebURL: "https://example.test"}, sh, &bot.Bot{Shop: sh, Out: &recorder{}})

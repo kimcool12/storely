@@ -175,3 +175,11 @@ func (s *Shop) MarkRead(ctx context.Context, userID string) error {
 func (s *Shop) ownsPicture(storeID, url string) bool {
 	return s.Owns != nil && s.Owns(storeID, url)
 }
+
+// Counts is what the dashboard shows as totals, without loading the rows.
+func (s *Shop) Counts(ctx context.Context, userID string) (products, unread int, err error) {
+	err = s.DB.QueryRow(ctx, `select
+		(select count(*) from products p join stores s on s.id = p.store_id where s.owner_id = $1),
+		(select count(*) from notifications where user_id = $1 and read_at is null)`, userID).Scan(&products, &unread)
+	return
+}
