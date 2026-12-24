@@ -1,0 +1,49 @@
+@use "landing" as *;
+
+@keyframes shift {
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.section {
+  padding: 40px 0 72px;
+  background: $ink;
+}
+
+.panel {
+  @include wrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(56px, 8vw, 112px) 24px;
+  border-radius: 40px;
+  background: linear-gradient(120deg, $forest, $green, #12a37a, $forest);
+  background-size: 250% 250%;
+  color: #fff;
+  text-align: center;
+  animation: shift 16s ease-in-out infinite;
+
+  p {
+    font-size: 18px;
+    color: #d5f2e4;
+  }
+}
+
+.title {
+  @include h2;
+  max-width: 15em;
+}
+
+.button {
+  @include pill-button;
+  background: #fff;
+  color: $ink;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
