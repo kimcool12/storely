@@ -1,7 +1,8 @@
 import Navbar from "@/components/layout/Navbar/Navbar";
 import Footer from "@/components/layout/Footer/Footer";
 import Hero from "@/components/landing/Hero";
-import HowItWorks from "@/components/home/HowItWorks/HowItWorks";
+import Channels from "@/components/landing/Channels";
+import Steps from "@/components/landing/Steps";
 import Trust from "@/components/home/Trust/Trust";
 import { display } from "@/components/landing/fonts";
 
@@ -16,7 +17,8 @@ export default function Home() {
     <main className={display.variable}>
       <Navbar overDark />
       <Hero />
-      <HowItWorks />
+      <Channels />
+      <Steps />
       <Trust />
       <Footer />
     </main>
