@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { SITE } from "@/lib/site";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import BuyerPage from "@/components/buyer/BuyerPage";
@@ -8,7 +9,6 @@ import { formatPrice } from "@/lib/formatPrice";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import styles from "./OrderSentView.module.scss";
 
-const SITE = "storely.com";
 const STATUS = { new: "Sent", confirmed: "Confirmed", delivered: "Delivered" };
 
 export default function OrderSentView({ refCode, order }) {
@@ -22,7 +22,7 @@ export default function OrderSentView({ refCode, order }) {
     } catch {}
 
     if (!link) {
-      const message = `Hello ${order.store.name}! I placed Order #${order.number} on Storely.\n\nTrack it here: ${window.location.origin}${trackPath}`;
+      const message = `Hello ${order.store.name}! I placed Order #${order.number} on Storely.`;
       link = buildWhatsAppLink(order.store.whatsapp_number, message);
     }
 
@@ -47,10 +47,9 @@ export default function OrderSentView({ refCode, order }) {
         <div className={styles.successIcon}>
           <Icon name="check-success" size={36} />
         </div>
-        <h1 className={styles.title}>Order sent</h1>
+        <h1 className={styles.title}>Order placed</h1>
         <p className={styles.sub}>
-          {order.store.name} has your order on WhatsApp. They will confirm it
-          with you shortly.
+          Now send it to {order.store.name} on WhatsApp so they can confirm it.
         </p>
       </div>
 
@@ -95,7 +94,9 @@ export default function OrderSentView({ refCode, order }) {
 
         {[
           "The seller confirms your order on WhatsApp",
-          "You pay when your order arrives",
+          order.payment === "delivery"
+            ? "You pay when your order arrives"
+            : "The seller sends their account details and you pay by transfer",
           "Confirm delivery here and leave a verified review",
         ].map((text, index) => (
           <div key={text} className={styles.step}>
@@ -112,7 +113,9 @@ export default function OrderSentView({ refCode, order }) {
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
-        <p className={styles.hint}>Save this link to confirm delivery later.</p>
+        <p className={styles.hint}>
+          Save this link to confirm delivery later. Don’t share it with anyone.
+        </p>
       </section>
 
       <Button size="large" full onClick={openWhatsApp}>

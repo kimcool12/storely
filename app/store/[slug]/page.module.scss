@@ -158,3 +158,18 @@
   line-height: 20px;
   color: $secondary-text;
 }
+
+.logo {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  object-fit: cover;
+}
+
+.botLink {
+  color: $accent;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}

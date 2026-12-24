@@ -6,11 +6,10 @@ import Icon from "@/components/ui/Icon/Icon";
 import BuyerPage from "@/components/buyer/BuyerPage";
 import BuyerTopBar from "@/components/buyer/BuyerTopBar";
 import Stars from "@/components/buyer/Stars";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { resizeImage } from "@/lib/productImage";
 import { RATING_LABELS, formatDate } from "@/lib/reviews";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import styles from "./OrderTrackView.module.scss";
 
 const STEPS = [
@@ -33,7 +32,6 @@ const STEPS = [
 
 export default function OrderTrackView({ refCode, initialOrder }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
   const [order, setOrder] = useState(initialOrder);
 
   // when the server sends fresh data (after the seller updates), use it
@@ -74,21 +72,13 @@ export default function OrderTrackView({ refCode, initialOrder }) {
     setBusy(true);
     setError("");
 
-    const { error: confirmError } = await supabase.rpc("confirm_delivery", {
-      p_ref: refCode,
-    });
-
-    setBusy(false);
-
-    if (confirmError) {
-      setError(
-        isNetworkError(confirmError)
-          ? NETWORK_MESSAGE
-          : confirmError.message.includes("not_delivered")
-            ? "The seller hasn’t marked this order as delivered yet."
-            : "We couldn’t confirm delivery. Please try again.",
-      );
+    try {
+      await api(`/public/orders/${refCode}/confirm`, { method: "POST" });
+    } catch (problem) {
+      setError(problem.message);
       return;
+    } finally {
+      setBusy(false);
     }
 
     setOrder({ ...order, buyer_confirmed_at: new Date().toISOString() });
@@ -120,45 +110,18 @@ export default function OrderTrackView({ refCode, initialOrder }) {
     setBusy(true);
     setError("");
 
-    let photoPath = null;
-    if (photo) {
-      const path = `${order.token}/${crypto.randomUUID()}.jpg`;
-      const { error: uploadError } = await supabase.storage
-        .from("review-images")
-        .upload(path, photo, { contentType: "image/jpeg" });
+    const form = new FormData();
+    form.append("rating", String(rating));
+    form.append("text", text.trim());
+    if (photo) form.append("photo", photo, "photo.jpg");
 
-      if (uploadError) {
-        setBusy(false);
-        setError(
-          isNetworkError(uploadError)
-            ? NETWORK_MESSAGE
-            : "We couldn’t upload the photo. Please try again.",
-        );
-        return;
-      }
-      photoPath = path;
-    }
-
-    const { error: reviewError } = await supabase.rpc("submit_review", {
-      p_ref: refCode,
-      p_rating: rating,
-      p_text: text.trim(),
-      p_photo_path: photoPath,
-    });
-
-    setBusy(false);
-
-    if (reviewError) {
-      setError(
-        isNetworkError(reviewError)
-          ? NETWORK_MESSAGE
-          : reviewError.message.includes("already_reviewed")
-            ? "You already reviewed this order."
-            : reviewError.message.includes("not_confirmed")
-              ? "Confirm delivery first, then leave your review."
-              : "We couldn’t send your review. Please try again.",
-      );
+    try {
+      await api(`/public/orders/${refCode}/review`, { method: "POST", form });
+    } catch (problem) {
+      setError(problem.message);
       return;
+    } finally {
+      setBusy(false);
     }
 
     setOrder({ ...order, review: { rating, text: text.trim() } });

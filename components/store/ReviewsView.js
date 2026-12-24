@@ -77,7 +77,7 @@ export default function ReviewsView({
       <div className={styles.banner}>
         <Icon name="shield" size={20} />
         <p>
-          Every review here comes from a buyer whose delivery the seller
+          Every review here comes from a delivered order that the buyer
           confirmed.
         </p>
       </div>

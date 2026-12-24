@@ -1,15 +1,19 @@
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { serverApi } from "@/lib/server";
+import { fetchStoreBySlug } from "@/lib/stores";
+import BrandShell from "@/components/brand/BrandShell";
 import OrderSentView from "@/components/order/OrderSentView";
 
 export default async function OrderSentPage({ params }) {
   await connection();
   const { ref } = await params;
-  const supabase = await createClient();
+  const order = await serverApi(`/public/orders/${encodeURIComponent(ref)}`);
 
-  const { data: order } = await supabase.rpc("get_order", { p_ref: ref });
-  if (!order) notFound();
+  const { brand } = await fetchStoreBySlug(order.store.slug);
 
-  return <OrderSentView refCode={ref} order={order} />;
+  return (
+    <BrandShell brand={brand}>
+      <OrderSentView refCode={ref} order={order} />
+    </BrandShell>
+  );
 }

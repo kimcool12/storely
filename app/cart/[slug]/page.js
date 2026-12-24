@@ -5,11 +5,12 @@ import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/formatPrice";
 import styles from "./page.module.scss";
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { buildOrderMessage, buildWhatsAppLink } from "@/lib/whatsapp";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import { useParams, useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
+import BrandShell from "@/components/brand/BrandShell";
+import { toBrand } from "@/lib/storeBrand";
 
 const paymentOptions = [
   {
@@ -28,30 +29,32 @@ const paymentOptions = [
 export default function CartPage() {
   const router = useRouter();
   const { slug } = useParams();
-  const [supabase] = useState(() => createClient());
   const [store, setStore] = useState(null);
   const [placing, setPlacing] = useState(false);
   const [orderError, setOrderError] = useState("");
 
+  const { getCart, updateQty, clearCart, getTotal, syncCart } = useCart();
+
+  // the store, with today's prices and stock for whatever is in the cart
   useEffect(() => {
     let cancelled = false;
-    supabase
-      .from("stores")
-      .select("name, slug, whatsapp_number, delivery_fee")
-      .eq("slug", slug)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled) setStore(data);
+    api(`/public/stores/${slug}`)
+      .then(({ store, products }) => {
+        if (cancelled) return;
+        setStore(store);
+        syncCart(slug, products);
+      })
+      .catch((problem) => {
+        if (!cancelled) setOrderError(problem.message);
       });
     return () => {
       cancelled = true;
     };
-  }, [slug, supabase]);
+  }, [slug, syncCart]);
   const deliveryFee = store?.delivery_fee ?? 0;
 
   const backHref = `/store/${slug}`;
 
-  const { getCart, updateQty, clearCart, getTotal } = useCart();
   const cart = getCart(slug);
   const total = getTotal(slug);
   const [name, setName] = useState("");
@@ -87,53 +90,49 @@ export default function CartPage() {
     setPlacing(true);
     setOrderError("");
 
-    const { data: placed, error } = await supabase.rpc("place_order", {
-      p_store_slug: slug,
-      p_buyer_name: name.trim(),
-      p_buyer_phone: phone.trim(),
-      p_buyer_address: address.trim(),
-      p_payment: payment,
-      p_items: cart.map((item) => ({ product_id: item.id, qty: item.qty })),
-    });
-
-    if (error) {
+    let placed;
+    try {
+      placed = await api(`/public/stores/${slug}/orders`, {
+        method: "POST",
+        body: {
+          name: name.trim(),
+          phone: phone.trim(),
+          address: address.trim(),
+          payment,
+          items: cart.map((item) => ({ product_id: item.id, qty: item.qty })),
+        },
+      });
+    } catch (problem) {
       setPlacing(false);
-      if (isNetworkError(error)) {
-        setOrderError(NETWORK_MESSAGE);
-      } else if (error.message.includes("store_inactive")) {
-        setOrderError("This store isn’t taking orders right now.");
-      } else if (error.message.includes("No valid items")) {
+      if (problem.code === "items_unavailable") {
         clearCart(slug);
         setOrderError(
           "Some items in your cart are no longer available, so we emptied it. Please add your items again.",
         );
       } else {
-        setOrderError("We couldn’t send your order. Please try again.");
+        setOrderError(problem.message);
       }
       return;
     }
 
-    const orderRef = `${placed.number}-${placed.token}`;
-    const orderLink = `${window.location.origin}/order/${orderRef}`;
-
-    const finalMessage =
-      buildOrderMessage({
-        storeName: store.name,
-        orderNumber: placed.number,
-        cart,
-        subtotal: total,
-        deliveryFee,
-        grandTotal,
-        name,
-        phone,
-        address,
-        paymentTitle,
-      }) + `\n\nTrack your order: ${orderLink}`;
+    const orderRef = placed.ref;
+    const finalMessage = buildOrderMessage({
+      storeName: store.name,
+      orderNumber: placed.number,
+      cart,
+      subtotal: total,
+      deliveryFee,
+      grandTotal,
+      name,
+      phone,
+      address,
+      paymentTitle,
+    });
 
     // the Order sent page opens this when the buyer taps "Open WhatsApp chat"
     try {
       sessionStorage.setItem(
-        `storely-wa-${placed.token}`,
+        `storely-wa-${orderRef.split("-")[1]}`,
         buildWhatsAppLink(store.whatsapp_number, finalMessage),
       );
     } catch {}
@@ -143,167 +142,183 @@ export default function CartPage() {
   }
 
   return (
-    <main className={styles.page}>
-      <div className={styles.topbar}>
-        <Link href={backHref} className={styles.backLink}>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-          Back to store
-        </Link>
-      </div>
-      <h1 className={styles.title}>Your cart</h1>
+    <BrandShell
+      brand={
+        store &&
+        toBrand({
+          slug,
+          name: store.name,
+          logoUrl: store.logo_url,
+          color: store.brand_color,
+        })
+      }
+    >
+      <main className={styles.page}>
+        <div className={styles.topbar}>
+          <Link href={backHref} className={styles.backLink}>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Back to store
+          </Link>
+        </div>
+        <h1 className={styles.title}>Your cart</h1>
 
-      <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Items</h2>
-
-        {cart.length === 0 ? (
-          <>
-            <p className={styles.empty}>Your cart is empty.</p>
-            <Button href={backHref} size="compact">
-              Browse products
-            </Button>
-          </>
-        ) : (
-          cart.map((item) => (
-            <div key={item.id} className={styles.item}>
-              <div className={styles.thumb} />
-              <div className={styles.info}>
-                <p className={styles.name}>{item.name}</p>
-                <div className={styles.stepper}>
-                  <button
-                    className={styles.stepButton}
-                    onClick={() => updateQty(slug, item.id, -1)}
-                    disabled={item.qty === 1}
-                    aria-label="Decrease quantity"
-                  >
-                    −
-                  </button>
-                  <span className={styles.qty}>{item.qty}</span>
-                  <button
-                    className={styles.stepButton}
-                    onClick={() => updateQty(slug, item.id, 1)}
-                    aria-label="Increase quantity"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-              <p className={styles.linePrice}>
-                {formatPrice(item.price * item.qty)}
-              </p>
-            </div>
-          ))
-        )}
-      </section>
-
-      <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Your details</h2>
-        <Input
-          label="Full name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Your name"
-        />
-        <Input
-          label="Phone number"
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="0803 000 0000"
-        />
-        <Input
-          label="Delivery address"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          placeholder="Street, area, city"
-        />
-      </section>
-
-      <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Payment</h2>
-        {paymentOptions.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={payment === option.id}
-            onClick={() => setPayment(option.id)}
-            className={`${styles.option} ${payment === option.id ? styles.optionSelected : ""}`}
-          >
-            <span className={styles.radio}>
-              {payment === option.id && <span className={styles.dot} />}
-            </span>
-            <span className={styles.optionText}>
-              <span className={styles.optionTitle}>{option.title}</span>
-              <span className={styles.optionDetail}>{option.detail}</span>
-            </span>
-          </button>
-        ))}
-      </section>
-
-      {cart.length > 0 && (
         <section className={styles.card}>
-          <div className={styles.row}>
-            <span className={styles.rowLabel}>Subtotal</span>
-            <span className={styles.rowValue}>{formatPrice(total)}</span>
-          </div>
-          <div className={styles.row}>
-            <span className={styles.rowLabel}>Delivery</span>
-            <span className={styles.rowValue}>{formatPrice(deliveryFee)}</span>
-          </div>
-          <div className={styles.divider} />
-          <div className={styles.row}>
-            <span className={styles.totalLabel}>Total</span>
-            <span className={styles.totalValue}>{formatPrice(grandTotal)}</span>
-          </div>
-        </section>
-      )}
+          <h2 className={styles.cardTitle}>Items</h2>
 
-      {cart.length > 0 && (
-        <>
+          {cart.length === 0 ? (
+            <>
+              <p className={styles.empty}>Your cart is empty.</p>
+              <Button href={backHref} size="compact">
+                Browse products
+              </Button>
+            </>
+          ) : (
+            cart.map((item) => (
+              <div key={item.id} className={styles.item}>
+                <div className={styles.thumb} />
+                <div className={styles.info}>
+                  <p className={styles.name}>{item.name}</p>
+                  <div className={styles.stepper}>
+                    <button
+                      className={styles.stepButton}
+                      onClick={() => updateQty(slug, item.id, -1)}
+                      disabled={item.qty === 1}
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span className={styles.qty}>{item.qty}</span>
+                    <button
+                      className={styles.stepButton}
+                      onClick={() => updateQty(slug, item.id, 1)}
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <p className={styles.linePrice}>
+                  {formatPrice(item.price * item.qty)}
+                </p>
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Your details</h2>
+          <Input
+            label="Full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+          />
+          <Input
+            label="Phone number"
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="0803 000 0000"
+          />
+          <Input
+            label="Delivery address"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Street, area, city"
+          />
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Payment</h2>
+          {paymentOptions.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={payment === option.id}
+              onClick={() => setPayment(option.id)}
+              className={`${styles.option} ${payment === option.id ? styles.optionSelected : ""}`}
+            >
+              <span className={styles.radio}>
+                {payment === option.id && <span className={styles.dot} />}
+              </span>
+              <span className={styles.optionText}>
+                <span className={styles.optionTitle}>{option.title}</span>
+                <span className={styles.optionDetail}>{option.detail}</span>
+              </span>
+            </button>
+          ))}
+        </section>
+
+        {cart.length > 0 && (
           <section className={styles.card}>
-            <h2 className={styles.cardTitle}>
-              Message the seller will receive
-            </h2>
-            <div className={styles.bubble}>
-              <p className={styles.message}>{message}</p>
+            <div className={styles.row}>
+              <span className={styles.rowLabel}>Subtotal</span>
+              <span className={styles.rowValue}>{formatPrice(total)}</span>
+            </div>
+            <div className={styles.row}>
+              <span className={styles.rowLabel}>Delivery</span>
+              <span className={styles.rowValue}>
+                {formatPrice(deliveryFee)}
+              </span>
+            </div>
+            <div className={styles.divider} />
+            <div className={styles.row}>
+              <span className={styles.totalLabel}>Total</span>
+              <span className={styles.totalValue}>
+                {formatPrice(grandTotal)}
+              </span>
             </div>
           </section>
+        )}
 
-          <button
-            type="button"
-            className={styles.sendButton}
-            onClick={placeOrder}
-            disabled={!isComplete || placing}
-            aria-disabled={!isComplete || placing}
-          >
-            {placing ? "Sending your order..." : "Send order on WhatsApp"}
-          </button>
+        {cart.length > 0 && (
+          <>
+            <section className={styles.card}>
+              <h2 className={styles.cardTitle}>
+                Message the seller will receive
+              </h2>
+              <div className={styles.bubble}>
+                <p className={styles.message}>{message}</p>
+              </div>
+            </section>
 
-          {orderError && (
-            <p className={styles.orderError} role="alert">
-              {orderError}
-            </p>
-          )}
+            <button
+              type="button"
+              className={styles.sendButton}
+              onClick={placeOrder}
+              disabled={!isComplete || placing}
+              aria-disabled={!isComplete || placing}
+            >
+              {placing ? "Sending your order..." : "Send order on WhatsApp"}
+            </button>
 
-          {!isComplete && (
-            <p className={styles.hint}>
-              Fill in your name, phone number and address to send your order.
-            </p>
-          )}
-        </>
-      )}
-    </main>
+            {orderError && (
+              <p className={styles.orderError} role="alert">
+                {orderError}
+              </p>
+            )}
+
+            {!isComplete && (
+              <p className={styles.hint}>
+                Fill in your name, phone number and address to send your order.
+              </p>
+            )}
+          </>
+        )}
+      </main>
+    </BrandShell>
   );
 }
