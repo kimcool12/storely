@@ -2,25 +2,27 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/layout/Logo/Logo";
-import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import styles from "./Navbar.module.scss";
 
-const desktopLinks = [
+const links = [
   { label: "How it works", href: "/#how-it-works" },
-  { label: "Features", href: "/#trust" },
+  { label: "Features", href: "/#features" },
+  { label: "Why buyers trust it", href: "/#trust" },
   { label: "Pricing", href: "/pricing" },
 ];
 
-const menuLinks = [
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "Why buyers trust us", href: "/#trust" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Log in", href: "/login" },
-];
-
-export default function Navbar() {
+// overDark: the bar starts see-through on top of a dark hero
+export default function Navbar({ overDark = false }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -38,79 +40,71 @@ export default function Navbar() {
     };
   }, [open]);
 
+  const clear = overDark && !scrolled;
+
   return (
-    <>
-      <header className={styles.wrapper}>
-        <div className={styles.navbar}>
-          <Logo />
+    <header
+      className={`${styles.header} ${clear ? styles.clear : ""} ${overDark ? "" : styles.light}`}
+    >
+      <div className={styles.bar}>
+        <Logo reversed={clear} />
 
-          <nav className={styles.links} aria-label="Main">
-            {desktopLinks.map((link) => (
-              <Link key={link.label} href={link.href} className={styles.link}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className={styles.actions}>
-            <Link href="/login" className={styles.login}>
-              Log in
+        <nav className={styles.links} aria-label="Main">
+          {links.map((link) => (
+            <Link key={link.label} href={link.href} className={styles.link}>
+              {link.label}
             </Link>
-            <Button href="/signup" size="small">
-              <span className={styles.short}>Create store</span>
-              <span className={styles.long}>Create your store</span>
-            </Button>
-            <button
-              className={styles.menuButton}
-              onClick={() => setOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-            >
-              <Icon name="menu" size={24} />
-            </button>
-          </div>
+          ))}
+        </nav>
+
+        <div className={styles.actions}>
+          <Link href="/login" className={styles.login}>
+            Log in
+          </Link>
+          <Link href="/signup" className={styles.start}>
+            Start for free
+          </Link>
+          <button
+            type="button"
+            className={styles.menuButton}
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            <Icon name="menu" size={24} />
+          </button>
         </div>
+      </div>
 
-        <div
-          id="mobile-menu"
-          className={`${styles.overlay} ${open ? styles.overlayOpen : ""}`}
-          aria-hidden={!open}
-        >
-          <div className={styles.menuBar}>
-            <Logo />
-            <button
-              className={styles.closeButton}
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-            >
-              <Icon name="close" size={24} />
-            </button>
-          </div>
-
-          <nav className={styles.menuLinks} aria-label="Mobile">
-            {menuLinks.map((link, index) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className={styles.menuItem}
-                style={{ "--i": index }}
-                onClick={() => setOpen(false)}
-              >
-                <span>{link.label}</span>
-                <Icon name="chev" size={20} />
-              </Link>
-            ))}
-          </nav>
-
-          <div className={styles.menuActions}>
-            <Button href="/signup" size="large" full>
-              Create your store
-            </Button>
-            <p className={styles.caption}>Free to start. Pay on delivery.</p>
-          </div>
+      <div
+        id="mobile-menu"
+        className={`${styles.overlay} ${open ? styles.overlayOpen : ""}`}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className={styles.menuBar}>
+          <Logo />
+          <button
+            type="button"
+            className={styles.menuButton}
+            onClick={() => setOpen(false)}
+            aria-label="Close menu"
+          >
+            <Icon name="close" size={24} />
+          </button>
         </div>
-      </header>
-    </>
+        <nav className={styles.menuLinks} aria-label="Mobile">
+          {[...links, { label: "Log in", href: "/login" }].map((link) => (
+            <Link key={link.label} href={link.href} onClick={() => setOpen(false)}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href="/signup" className={styles.menuStart}>
+          Start for free
+        </Link>
+      </div>
+    </header>
   );
 }
