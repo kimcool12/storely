@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/layout/Logo/Logo";
 import Icon from "@/components/ui/Icon/Icon";
-import Button from "@/components/ui/Button/Button";
 import styles from "./AuthParts.module.scss";
 
 export function AuthPage({ children }) {
@@ -58,25 +57,6 @@ export function AuthHeading({ title, subtitle, center = false }) {
     <div className={`${styles.heading} ${center ? styles.center : ""}`}>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.subtitle}>{subtitle}</p>
-    </div>
-  );
-}
-
-export function GoogleButton({ children, onClick }) {
-  return (
-    <Button variant="secondary" size="large" full onClick={onClick}>
-      <Icon name="google" size={20} />
-      {children}
-    </Button>
-  );
-}
-
-export function OrDivider() {
-  return (
-    <div className={styles.divider}>
-      <span className={styles.line} />
-      <span className={styles.or}>or</span>
-      <span className={styles.line} />
     </div>
   );
 }

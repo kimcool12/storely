@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button/Button";
 import Input from "@/components/ui/Input/Input";
-import CaptchaBox from "@/components/auth/CaptchaBox";
+import TurnstileBox from "@/components/auth/TurnstileBox";
 import {
   AuthPage,
   AuthStep,
@@ -10,11 +10,12 @@ import {
   AuthHeading,
   SwitchLink,
 } from "@/components/auth/AuthParts";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import styles from "./page.module.scss";
 
+const NEEDS_CAPTCHA = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+
 export default function ForgotPasswordPage() {
-  const [supabase] = useState(() => createClient());
   const [email, setEmail] = useState("");
   const [captcha, setCaptcha] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
@@ -24,27 +25,22 @@ export default function ForgotPasswordPage() {
 
   async function send(e) {
     e.preventDefault();
-    if (!email.trim() || !captcha || busy) return;
+    if (!email.trim() || (NEEDS_CAPTCHA && !captcha) || busy) return;
     setBusy(true);
     setError("");
 
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-      email.trim(),
-      {
-        redirectTo: `${window.location.origin}/reset-password`,
-        captchaToken: captcha,
-      },
-    );
-
+    try {
+      await api("/auth/forgot", {
+        method: "POST",
+        body: { email: email.trim(), captcha_token: captcha },
+      });
+      setSent(true);
+    } catch (problem) {
+      setError(problem.message);
+    }
     setBusy(false);
     setCaptcha("");
     setCaptchaKey((k) => k + 1);
-
-    if (resetError) {
-      setError("We couldn’t send the email. Wait a minute and try again.");
-      return;
-    }
-    setSent(true);
   }
 
   return (
@@ -64,7 +60,7 @@ export default function ForgotPasswordPage() {
           placeholder="you@example.com"
           autoComplete="email"
         />
-        <CaptchaBox key={captchaKey} onToken={setCaptcha} />
+        <TurnstileBox key={captchaKey} onToken={setCaptcha} />
 
         {error && (
           <p className={styles.error} role="alert">
@@ -81,7 +77,7 @@ export default function ForgotPasswordPage() {
           type="submit"
           size="large"
           full
-          disabled={!email.trim() || !captcha || busy}
+          disabled={!email.trim() || (NEEDS_CAPTCHA && !captcha) || busy}
         >
           {busy ? "Sending..." : "Send reset link"}
         </Button>

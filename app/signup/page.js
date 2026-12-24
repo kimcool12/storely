@@ -1,46 +1,29 @@
 "use client";
 import { useEffect, useState } from "react";
+import { SITE } from "@/lib/site";
+import Link from "next/link";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
-import CaptchaBox from "@/components/auth/CaptchaBox";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
+import TurnstileBox from "@/components/auth/TurnstileBox";
 import {
   AuthPage,
   AuthStep,
   AuthTopBar,
   AuthHeading,
   ProgressBar,
-  GoogleButton,
-  OrDivider,
   SwitchLink,
 } from "@/components/auth/AuthParts";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { slugify, cleanSlug } from "@/lib/slug";
 import { toWhatsAppNumber } from "@/lib/phone";
 import { PLAN_NAMES, STORE_LIMITS } from "@/lib/plans";
 import styles from "./page.module.scss";
 
+const NEEDS_CAPTCHA = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 const categories = ["Fashion", "Gadgets", "Food", "Beauty", "Other"];
-const SITE = "storely.com";
-
-function signUpMessage(error) {
-  if (isNetworkError(error)) return NETWORK_MESSAGE;
-  switch (error.code) {
-    case "user_already_exists":
-      return "An account with this email already exists. Log in instead.";
-    case "weak_password":
-      return "That password is too weak. Try a longer one.";
-    case "over_email_send_rate_limit":
-    case "over_request_rate_limit":
-      return "Too many attempts. Wait a minute and try again.";
-    default:
-      return error.message;
-  }
-}
 
 export default function SignUpPage() {
-  const [supabase] = useState(() => createClient());
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -75,25 +58,16 @@ export default function SignUpPage() {
     let cancelled = false;
 
     async function check() {
-      const { data } = await supabase.auth.getUser();
-      if (!data.user || cancelled) return;
-
-      const [{ data: profile }, { count }] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("plan")
-          .eq("id", data.user.id)
-          .maybeSingle(),
-        supabase
-          .from("stores")
-          .select("id", { count: "exact", head: true })
-          .eq("owner_id", data.user.id),
-      ]);
-
+      let me;
+      try {
+        me = await api("/me");
+      } catch {
+        return; // not logged in: start at step 1
+      }
       if (cancelled) return;
 
-      const plan = profile?.plan ?? "free";
-      if ((count ?? 0) >= STORE_LIMITS[plan]) setLimitPlan(plan);
+      const { plan } = me.user;
+      if ((me.stores?.length ?? 0) >= STORE_LIMITS[plan]) setLimitPlan(plan);
       setStep(2);
     }
 
@@ -101,7 +75,7 @@ export default function SignUpPage() {
     return () => {
       cancelled = true;
     };
-  }, [supabase]);
+  }, []);
 
   // is this store link free? (waits 400ms after the seller stops typing)
   useEffect(() => {
@@ -111,13 +85,8 @@ export default function SignUpPage() {
     const timer = setTimeout(async () => {
       let status = "error";
       try {
-        const { data, error: checkError } = await supabase
-          .from("stores")
-          .select("id")
-          .eq("slug", slug)
-          .abortSignal(AbortSignal.timeout(6000))
-          .maybeSingle();
-        if (!checkError) status = data ? "taken" : "free";
+        const { available } = await api(`/slugs/${slug}`);
+        status = available ? "free" : "taken";
       } catch {
         // timed out or no connection: status stays "error"
       }
@@ -128,7 +97,7 @@ export default function SignUpPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [slug, supabase]);
+  }, [slug]);
 
   const slugChecked = slugCheck.slug === slug;
   const slugTooShort = slug.length > 0 && slug.length < 3;
@@ -175,7 +144,7 @@ export default function SignUpPage() {
   function onStoreNameChange(value) {
     setStoreName(value);
     // keep the link in step with the name until the seller edits the link
-    if (!slugTouched) setSlug(slugify(value));
+    if (!slugTouched) setSlug(slugify(value).slice(0, 40));
   }
 
   function goTo(next) {
@@ -186,35 +155,29 @@ export default function SignUpPage() {
 
   async function handleStep1(e) {
     e.preventDefault();
-    if (!step1Valid || !captcha || busy) return;
+    if (!step1Valid || (NEEDS_CAPTCHA && !captcha) || busy) return;
 
     setBusy(true);
     setError("");
 
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: { full_name: fullName.trim() },
-        captchaToken: captcha,
-        emailRedirectTo: `${window.location.origin}/signup`,
-      },
-    });
-
-    setBusy(false);
-    // each CAPTCHA token works once, so load a fresh box
-    setCaptcha("");
-    setCaptchaKey((k) => k + 1);
-
-    if (signUpError) {
-      setError(signUpMessage(signUpError));
+    try {
+      await api("/auth/signup", {
+        method: "POST",
+        body: {
+          full_name: fullName.trim(),
+          email: email.trim(),
+          password,
+          captcha_token: captcha,
+        },
+      });
+    } catch (problem) {
+      setError(problem.message);
       return;
-    }
-
-    // no session means "Confirm email" is still on in Supabase
-    if (!data.session) {
-      setError("Check your email to confirm your account, then log in.");
-      return;
+    } finally {
+      setBusy(false);
+      // each CAPTCHA token works once, so load a fresh box
+      setCaptcha("");
+      setCaptchaKey((k) => k + 1);
     }
 
     goTo(2);
@@ -227,48 +190,24 @@ export default function SignUpPage() {
     setBusy(true);
     setError("");
 
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    try {
+      await api("/stores", {
+        method: "POST",
+        body: {
+          name: storeName.trim(),
+          slug,
+          category,
+          city: city.trim(),
+          whatsapp_number: whatsappNumber,
+          delivery_fee: Number(fee || 0),
+        },
+      });
+    } catch (problem) {
+      if (problem.code === "store_limit_reached") setLimitPlan("free");
+      else setError(problem.message);
+      return;
+    } finally {
       setBusy(false);
-      setError(
-        isNetworkError(userError)
-          ? NETWORK_MESSAGE
-          : "Your session expired. Please log in and try again.",
-      );
-      return;
-    }
-
-    const { error: insertError } = await supabase.from("stores").insert({
-      owner_id: user.id,
-      name: storeName.trim(),
-      slug,
-      category,
-      city: city.trim(),
-      whatsapp_number: whatsappNumber,
-      delivery_fee: Number(fee || 0),
-    });
-
-    setBusy(false);
-
-    if (insertError) {
-      if (isNetworkError(insertError)) {
-        setError(NETWORK_MESSAGE);
-        return;
-      }
-      if (insertError.message.includes("store_limit_reached")) {
-        setLimitPlan("free");
-        return;
-      }
-      setError(
-        insertError.code === "23505"
-          ? "That link was just taken. Choose another."
-          : "We couldn’t create your store. Please try again.",
-      );
-      return;
     }
 
     goTo(3);
@@ -408,7 +347,7 @@ export default function SignUpPage() {
               value={slug}
               onChange={(e) => {
                 setSlugTouched(true);
-                setSlug(cleanSlug(e.target.value));
+                setSlug(cleanSlug(e.target.value).slice(0, 40));
               }}
               placeholder="your-store-name"
               autoCapitalize="none"
@@ -504,9 +443,6 @@ export default function SignUpPage() {
           subtitle="Free to start. Storely is open to traders for now."
         />
 
-        <GoogleButton>Sign up with Google</GoogleButton>
-        <OrDivider />
-
         <div className={styles.form}>
           <Input
             label="Full name"
@@ -547,7 +483,14 @@ export default function SignUpPage() {
             <Icon name="check-white" size={14} />
           </span>
           <span className={styles.termsText}>
-            I agree to the Terms and Privacy Policy
+            I agree to the{" "}
+            <Link href="/terms" target="_blank">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank">
+              Privacy Policy
+            </Link>
           </span>
         </label>
 
@@ -557,13 +500,13 @@ export default function SignUpPage() {
           </p>
         )}
 
-        <CaptchaBox key={captchaKey} onToken={setCaptcha} />
+        <TurnstileBox key={captchaKey} onToken={setCaptcha} />
 
         <Button
           type="submit"
           size="large"
           full
-          disabled={!step1Valid || !captcha || busy}
+          disabled={!step1Valid || (NEEDS_CAPTCHA && !captcha) || busy}
         >
           {busy ? "Creating your account..." : "Continue"}
         </Button>

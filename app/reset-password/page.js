@@ -9,12 +9,11 @@ import {
   AuthTopBar,
   AuthHeading,
 } from "@/components/auth/AuthParts";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import styles from "../forgot-password/page.module.scss";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,15 +24,15 @@ export default function ResetPasswordPage() {
     setBusy(true);
     setError("");
 
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-
-    if (updateError) {
+    try {
+      const token = new URLSearchParams(window.location.search).get("token");
+      await api("/auth/reset", {
+        method: "POST",
+        body: { token: token ?? "", password },
+      });
+    } catch (problem) {
       setBusy(false);
-      setError(
-        updateError.name === "AuthSessionMissingError"
-          ? "This link has expired. Request a new one."
-          : updateError.message,
-      );
+      setError(problem.message);
       return;
     }
     router.push("/dashboard");
