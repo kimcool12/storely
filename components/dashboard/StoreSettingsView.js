@@ -1,18 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { SITE } from "@/lib/site";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { cleanSlug } from "@/lib/slug";
 import { formatPhone, toWhatsAppNumber } from "@/lib/phone";
 import { formatPrice } from "@/lib/formatPrice";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 import styles from "./StoreSettingsView.module.scss";
 
-const SITE = "storely.com";
 const CATEGORIES = ["Fashion", "Gadgets", "Food", "Beauty", "Other"];
 
 const ROWS = [
@@ -72,7 +71,6 @@ export default function StoreSettingsView({
   plan,
 }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
   const [store, setStore] = useState(initial);
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState("");
@@ -120,23 +118,16 @@ export default function StoreSettingsView({
     setBusy(true);
     setError("");
 
-    const { data, error: saveError } = await supabase
-      .from("stores")
-      .update({ [editing]: result.value })
-      .eq("id", store.id)
-      .select("id");
-
-    setBusy(false);
-
-    if (saveError || !data?.length) {
-      setError(
-        isNetworkError(saveError)
-          ? NETWORK_MESSAGE
-          : saveError?.code === "23505"
-            ? "That link is taken. Try another."
-            : "We couldn’t save this. Please try again.",
-      );
+    try {
+      await api(`/stores/${store.id}`, {
+        method: "PATCH",
+        body: { [editing]: result.value },
+      });
+    } catch (problem) {
+      setError(problem.message);
       return;
+    } finally {
+      setBusy(false);
     }
 
     setStore({ ...store, [editing]: result.value });
@@ -144,7 +135,6 @@ export default function StoreSettingsView({
     if (editing === "slug") {
       router.replace(`/dashboard/profile/store/${result.value}`);
     }
-    router.refresh();
   }
 
   async function copyLink() {
@@ -169,36 +159,15 @@ export default function StoreSettingsView({
     setDeleting(true);
     setSheetError("");
 
-    // photos first: the storage rule needs the store to still exist
     try {
-      const { data: files } = await supabase.storage
-        .from("product-images")
-        .list(store.id, { limit: 1000 });
-      if (files?.length) {
-        await supabase.storage
-          .from("product-images")
-          .remove(files.map((f) => `${store.id}/${f.name}`));
-      }
-    } catch {}
-
-    const { data, error: deleteError } = await supabase
-      .from("stores")
-      .delete()
-      .eq("id", store.id)
-      .select("id");
-
-    if (deleteError || !data?.length) {
+      await api(`/stores/${store.id}`, { method: "DELETE" });
+    } catch (problem) {
       setDeleting(false);
-      setSheetError(
-        isNetworkError(deleteError)
-          ? NETWORK_MESSAGE
-          : "We couldn’t delete the store. Please try again.",
-      );
+      setSheetError(problem.message);
       return;
     }
 
     router.push("/dashboard/profile");
-    router.refresh();
   }
 
   function editor(key) {
@@ -282,7 +251,7 @@ export default function StoreSettingsView({
   }
 
   return (
-    <>
+    <div className={styles.board}>
       <div className={styles.topbar}>
         <Link
           href="/dashboard/profile"
@@ -508,6 +477,6 @@ export default function StoreSettingsView({
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

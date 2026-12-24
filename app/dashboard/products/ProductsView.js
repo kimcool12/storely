@@ -3,15 +3,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/formatPrice";
-import { imagePath } from "@/lib/productImage";
 import { PLAN_NAMES, PRODUCT_LIMITS } from "@/lib/plans";
 import styles from "./page.module.scss";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 
 export default function ProductsView({ plan, stores, initialProducts }) {
-  const [supabase] = useState(() => createClient());
   const [products, setProducts] = useState(initialProducts);
 
   // when the server sends fresh products (after save or edit), use them
@@ -80,20 +77,16 @@ export default function ProductsView({ plan, stores, initialProducts }) {
       list.map((p) => (p.id === product.id ? { ...p, available: next } : p)),
     );
 
-    const { error: updateError } = await supabase
-      .from("products")
-      .update({ available: next })
-      .eq("id", product.id);
-
-    if (updateError) {
+    try {
+      await api(`/products/${product.id}`, {
+        method: "PATCH",
+        body: { available: next },
+      });
+    } catch (problem) {
       setProducts((list) =>
         list.map((p) => (p.id === product.id ? { ...p, available: !next } : p)),
       );
-      setError(
-        isNetworkError(updateError)
-          ? NETWORK_MESSAGE
-          : "Couldn’t update the product. Please try again.",
-      );
+      setError(problem.message);
     }
   }
 
@@ -101,24 +94,14 @@ export default function ProductsView({ plan, stores, initialProducts }) {
     setBusyId(product.id);
     setError("");
 
-    const { error: deleteError } = await supabase
-      .from("products")
-      .delete()
-      .eq("id", product.id);
-
-    setBusyId(null);
-
-    if (deleteError) {
-      setError(
-        isNetworkError(deleteError)
-          ? NETWORK_MESSAGE
-          : "Couldn’t delete the product. Please try again.",
-      );
+    try {
+      await api(`/products/${product.id}`, { method: "DELETE" });
+    } catch (problem) {
+      setError(problem.message);
       return;
+    } finally {
+      setBusyId(null);
     }
-
-    const path = imagePath(product.imageUrl);
-    if (path) supabase.storage.from("product-images").remove([path]);
 
     setConfirmId(null);
     setProducts((list) => list.filter((p) => p.id !== product.id));

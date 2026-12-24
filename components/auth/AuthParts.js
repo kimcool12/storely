@@ -1,11 +1,26 @@
 import Link from "next/link";
 import Logo from "@/components/layout/Logo/Logo";
 import Icon from "@/components/ui/Icon/Icon";
-import Button from "@/components/ui/Button/Button";
 import styles from "./AuthParts.module.scss";
 
 export function AuthPage({ children }) {
-  return <main className={styles.page}>{children}</main>;
+  return (
+    <main className={styles.page}>
+      <aside className={styles.brand}>
+        <Logo reversed />
+        <div>
+          <p className={styles.pitch}>Your WhatsApp, now a real shop</p>
+          <ul>
+            <li>One link for your products</li>
+            <li>Orders arrive with the total worked out</li>
+            <li>A Verified badge earned from real deliveries</li>
+          </ul>
+        </div>
+        <p className={styles.small}>Free for your first 10 products.</p>
+      </aside>
+      <div className={styles.column}>{children}</div>
+    </main>
+  );
 }
 
 export function AuthStep({ children, onSubmit }) {
@@ -58,25 +73,6 @@ export function AuthHeading({ title, subtitle, center = false }) {
     <div className={`${styles.heading} ${center ? styles.center : ""}`}>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.subtitle}>{subtitle}</p>
-    </div>
-  );
-}
-
-export function GoogleButton({ children, onClick }) {
-  return (
-    <Button variant="secondary" size="large" full onClick={onClick}>
-      <Icon name="google" size={20} />
-      {children}
-    </Button>
-  );
-}
-
-export function OrDivider() {
-  return (
-    <div className={styles.divider}>
-      <span className={styles.line} />
-      <span className={styles.or}>or</span>
-      <span className={styles.line} />
     </div>
   );
 }

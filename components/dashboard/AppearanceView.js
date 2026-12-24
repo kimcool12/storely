@@ -4,26 +4,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
-import { createClient } from "@/lib/supabase/client";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
+import { api, uploadPhoto } from "@/lib/api";
 import {
   SWATCHES,
-  TEAL,
+  BRAND_GREEN,
   contrastWithWhite,
   normalizeHex,
 } from "@/lib/branding";
-import { logoPath, squareLogo } from "@/lib/logoImage";
+import { squareLogo } from "@/lib/logoImage";
 import styles from "./AppearanceView.module.scss";
 
 export default function AppearanceView({ store, stores, paid }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
 
-  const startColor = normalizeHex(store.brand_color) ?? TEAL;
+  const startColor = normalizeHex(store.brand_color) ?? BRAND_GREEN;
   const [name, setName] = useState(store.name);
   const [color, setColor] = useState(startColor);
   const [hexText, setHexText] = useState(startColor.slice(1));
   const [logoUrl, setLogoUrl] = useState(store.logo_url ?? "");
+  const [greeting, setGreeting] = useState(store.greeting ?? "");
   const [newLogo, setNewLogo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -100,68 +99,28 @@ export default function AppearanceView({ store, stores, paid }) {
     setSaved(false);
 
     let nextLogo = logoUrl;
-    let uploadedPath = null;
-
-    if (newLogo) {
-      const path = `${store.id}/${crypto.randomUUID()}.png`;
-      const { error: uploadError } = await supabase.storage
-        .from("store-logos")
-        .upload(path, newLogo, { contentType: "image/png" });
-
-      if (uploadError) {
-        setBusy(false);
-        setError(
-          isNetworkError(uploadError)
-            ? NETWORK_MESSAGE
-            : "We couldn’t upload the logo. Please try again.",
-        );
-        return;
-      }
-
-      uploadedPath = path;
-      nextLogo = supabase.storage.from("store-logos").getPublicUrl(path)
-        .data.publicUrl;
-    }
-
-    const { data, error: saveError } = await supabase
-      .from("stores")
-      .update({
-        name: name.trim(),
-        brand_color: color,
-        logo_url: nextLogo || null,
-      })
-      .eq("id", store.id)
-      .select("id");
-
-    if (saveError || !data?.length) {
-      if (uploadedPath) {
-        supabase.storage.from("store-logos").remove([uploadedPath]);
-      }
+    try {
+      if (newLogo) nextLogo = await uploadPhoto(store.id, newLogo);
+      await api(`/stores/${store.id}`, {
+        method: "PATCH",
+        body: {
+          name: name.trim(),
+          brand_color: color,
+          logo_url: nextLogo,
+          greeting: greeting.trim(),
+        },
+      });
+    } catch (problem) {
       setBusy(false);
-
-      if (saveError?.message?.includes("branding_requires_paid_plan")) {
-        setLocked(true);
-      } else {
-        setError(
-          isNetworkError(saveError)
-            ? NETWORK_MESSAGE
-            : "We couldn’t save this. Please try again.",
-        );
-      }
+      if (problem.code === "plan") setLocked(true);
+      else setError(problem.message);
       return;
-    }
-
-    // the old logo is no longer used
-    const old = logoPath(store.logo_url);
-    if (old && store.logo_url !== nextLogo) {
-      supabase.storage.from("store-logos").remove([old]);
     }
 
     setBusy(false);
     setNewLogo(null);
     setLogoUrl(nextLogo);
     setSaved(true);
-    router.refresh();
   }
 
   const topBar = (
@@ -371,6 +330,26 @@ export default function AppearanceView({ store, stores, paid }) {
         </span>
       </section>
 
+      <section className={styles.card}>
+        <label htmlFor="appearance-greeting" className={styles.fieldLabel}>
+          WhatsApp bot greeting
+        </label>
+        <input
+          id="appearance-greeting"
+          className={styles.input}
+          value={greeting}
+          maxLength={300}
+          placeholder="Welcome! What would you like today?"
+          onChange={(e) => {
+            setGreeting(e.target.value);
+            setSaved(false);
+          }}
+        />
+        <p className={styles.hint}>
+          Buyers see this when they open your store in WhatsApp.
+        </p>
+      </section>
+
       <div className={styles.banner}>
         <svg
           width="20"
@@ -411,9 +390,9 @@ export default function AppearanceView({ store, stores, paid }) {
         size="large"
         variant="secondary"
         full
-        onClick={() => pickColor(TEAL)}
+        onClick={() => pickColor(BRAND_GREEN)}
       >
-        Reset to Storely teal
+        Reset to Storely green
       </Button>
     </form>
   );

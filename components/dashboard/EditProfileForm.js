@@ -5,13 +5,11 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
-import { createClient } from "@/lib/supabase/client";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
+import { api } from "@/lib/api";
 import styles from "./EditProfileForm.module.scss";
 
-export default function EditProfileForm({ userId, fullName, email }) {
+export default function EditProfileForm({ fullName, email }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
   const [name, setName] = useState(fullName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,24 +23,15 @@ export default function EditProfileForm({ userId, fullName, email }) {
     setBusy(true);
     setError("");
 
-    const { data, error: saveError } = await supabase
-      .from("profiles")
-      .update({ full_name: name.trim() })
-      .eq("id", userId)
-      .select("id");
-
-    if (saveError || !data?.length) {
+    try {
+      await api("/me", { method: "PATCH", body: { full_name: name.trim() } });
+    } catch (problem) {
       setBusy(false);
-      setError(
-        isNetworkError(saveError)
-          ? NETWORK_MESSAGE
-          : "We couldn’t save your name. Please try again.",
-      );
+      setError(problem.message);
       return;
     }
 
     router.push("/dashboard/profile");
-    router.refresh();
   }
 
   return (

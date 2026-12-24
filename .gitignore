@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# templates are safe to commit
+!.env.example
+*.exe
+
+# uploaded photos
+backend/uploads/

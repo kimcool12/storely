@@ -1,31 +1,14 @@
-import { connection } from "next/server";
-import { getSellerContext } from "@/lib/seller";
+"use client";
+import Screen from "@/components/dashboard/Screen";
 import ShareView from "@/components/dashboard/ShareView";
+import { useData } from "@/lib/cache";
 
-export default async function SharePage() {
-  await connection();
-  const { supabase, user, stores } = await getSellerContext();
-
-  let verifiedById = {};
-  if (stores.length > 0) {
-    const { data } = await supabase
-      .from("stores")
-      .select("id, verified")
-      .eq("owner_id", user.id);
-    verifiedById = Object.fromEntries(
-      (data ?? []).map((s) => [s.id, s.verified]),
-    );
-  }
+export default function SharePage() {
+  const me = useData("/me");
 
   return (
-    <ShareView
-      stores={stores.map((s) => ({
-        id: s.id,
-        name: s.name,
-        slug: s.slug,
-        active: s.active,
-        verified: verifiedById[s.id] ?? false,
-      }))}
-    />
+    <Screen queries={[me]}>
+      {({ stores }) => <ShareView stores={stores ?? []} />}
+    </Screen>
   );
 }

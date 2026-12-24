@@ -1,30 +1,23 @@
-import { connection } from "next/server";
-import { getSellerContext } from "@/lib/seller";
-import { PRODUCT_LIMITS } from "@/lib/plans";
+"use client";
+import { useSearchParams } from "next/navigation";
+import Screen from "@/components/dashboard/Screen";
 import ProductForm from "@/components/dashboard/ProductForm";
+import { useData } from "@/lib/cache";
+import { PRODUCT_LIMITS } from "@/lib/plans";
 
-export default async function NewProductPage({ searchParams }) {
-  await connection();
-  const { store: storeSlug } = await searchParams;
-  const { supabase, plan, stores } = await getSellerContext();
-
-  let count = 0;
-  if (stores.length > 0) {
-    const result = await supabase
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .in(
-        "store_id",
-        stores.map((s) => s.id),
-      );
-    count = result.count ?? 0;
-  }
+export default function NewProductPage() {
+  const storeSlug = useSearchParams().get("store") ?? undefined;
+  const me = useData("/me");
 
   return (
-    <ProductForm
-      stores={stores}
-      initialSlug={storeSlug}
-      atLimit={count >= PRODUCT_LIMITS[plan]}
-    />
+    <Screen queries={[me]}>
+      {({ user, stores, product_count: count }) => (
+        <ProductForm
+          stores={stores ?? []}
+          initialSlug={storeSlug}
+          atLimit={count >= PRODUCT_LIMITS[user.plan]}
+        />
+      )}
+    </Screen>
   );
 }

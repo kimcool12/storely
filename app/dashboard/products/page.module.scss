@@ -92,7 +92,7 @@
 
   &:focus-within {
     border-color: $accent;
-    box-shadow: 0 0 0 3px rgba(15, 110, 140, 0.12);
+    box-shadow: 0 0 0 3px rgba(11, 122, 75, 0.12);
   }
 }
 
@@ -355,5 +355,25 @@
   .chip,
   .search {
     transition: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .title {
+    font-size: 32px;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    align-items: start;
+  }
+
+  .row {
+    transition: box-shadow 0.25s ease;
+
+    &:hover {
+      box-shadow: 0 16px 36px rgba(4, 21, 15, 0.1);
+    }
   }
 }

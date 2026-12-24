@@ -8,8 +8,8 @@
   --text: #eef2f6;
   --secondary-text: #aeb9c6;
   --photo-placeholder: #273140;
-  --accent-tint: color-mix(in srgb, var(--brand, #0f6e8c) 28%, #1a212b);
-  --accent-text: color-mix(in srgb, var(--brand, #0f6e8c) 40%, #ffffff);
+  --accent-tint: color-mix(in srgb, var(--brand, #0b7a4b) 28%, #1a212b);
+  --accent-text: color-mix(in srgb, var(--brand, #0b7a4b) 40%, #ffffff);
   --verified: #7fd6a8;
   --verified-tint: #173326;
   --warning: #f2c66d;
@@ -25,9 +25,9 @@
 }
 
 .shell {
-  --accent: var(--brand, #0f6e8c);
-  --accent-text: var(--brand, #0f6e8c);
-  --accent-tint: color-mix(in srgb, var(--brand, #0f6e8c) 10%, #ffffff);
+  --accent: var(--brand, #0b7a4b);
+  --accent-text: var(--brand, #0b7a4b);
+  --accent-tint: color-mix(in srgb, var(--brand, #0b7a4b) 10%, #ffffff);
   min-height: 100dvh;
   background: $background;
   color: $text;

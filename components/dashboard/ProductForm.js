@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import Icon from "@/components/ui/Icon/Icon";
 import Input from "@/components/ui/Input/Input";
-import { createClient } from "@/lib/supabase/client";
-import { imagePath, resizeImage } from "@/lib/productImage";
+import { api, uploadPhoto } from "@/lib/api";
+import { resizeImage } from "@/lib/productImage";
 import styles from "./ProductForm.module.scss";
-import { isNetworkError, NETWORK_MESSAGE } from "@/lib/network";
 
 // change this list to whatever categories you want sellers to pick from
 const CATEGORIES = [
@@ -26,7 +25,6 @@ const CATEGORIES = [
 
 export default function ProductForm({ stores, product, initialSlug, atLimit }) {
   const router = useRouter();
-  const [supabase] = useState(() => createClient());
   const editing = Boolean(product);
 
   const activeStores = stores.filter((s) => s.active);
@@ -96,66 +94,32 @@ export default function ProductForm({ stores, product, initialSlug, atLimit }) {
     setBusy(true);
     setError("");
 
-    let nextUrl = imageUrl;
-    let uploadedPath = null;
+    try {
+      const row = {
+        name: name.trim(),
+        price: priceNumber,
+        category,
+        description: description.trim(),
+        available,
+        image_url: newImage ? await uploadPhoto(storeId, newImage) : imageUrl,
+      };
 
-    if (newImage) {
-      const path = `${storeId}/${crypto.randomUUID()}.jpg`;
-      const { error: uploadError } = await supabase.storage
-        .from("product-images")
-        .upload(path, newImage, { contentType: "image/jpeg" });
-
-      if (uploadError) {
-        setBusy(false);
-        setError(
-          isNetworkError(uploadError)
-            ? NETWORK_MESSAGE
-            : "We couldn’t upload the photo. Please try again.",
-        );
-        return;
-      }
-
-      uploadedPath = path;
-      nextUrl = supabase.storage.from("product-images").getPublicUrl(path)
-        .data.publicUrl;
-    }
-
-    const row = {
-      name: name.trim(),
-      price: priceNumber,
-      category,
-      description: description.trim(),
-      available,
-      image_url: nextUrl || null,
-    };
-
-    const { error: saveError } = editing
-      ? await supabase.from("products").update(row).eq("id", product.id)
-      : await supabase.from("products").insert({ ...row, store_id: storeId });
-
-    if (saveError) {
-      if (uploadedPath) {
-        supabase.storage.from("product-images").remove([uploadedPath]);
-      }
-      setBusy(false);
-      if (isNetworkError(saveError)) {
-        setError(NETWORK_MESSAGE);
-      } else if (saveError.message.includes("product_limit_reached")) {
-        setLimitHit(true);
+      if (editing) {
+        await api(`/products/${product.id}`, { method: "PATCH", body: row });
       } else {
-        setError("We couldn’t save this product. Please try again.");
+        await api("/products", {
+          method: "POST",
+          body: { ...row, store_id: storeId },
+        });
       }
+    } catch (problem) {
+      setBusy(false);
+      if (problem.code === "product_limit_reached") setLimitHit(true);
+      else setError(problem.message);
       return;
     }
 
-    // the old photo is no longer used
-    if (editing && product.imageUrl && product.imageUrl !== nextUrl) {
-      const old = imagePath(product.imageUrl);
-      if (old) supabase.storage.from("product-images").remove([old]);
-    }
-
     router.push("/dashboard/products");
-    router.refresh();
   }
 
   const topBar = (

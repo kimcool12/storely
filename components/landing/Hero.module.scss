@@ -1,0 +1,313 @@
+@use "landing" as *;
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drift {
+  50% {
+    transform: translate3d(-4%, 3%, 0) scale(1.08);
+  }
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, $ink 30%, $forest 100%);
+  color: $on-ink;
+  padding: 128px 0 96px;
+}
+
+.glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 45% at 78% 30%, rgba(110, 231, 176, 0.28), transparent 70%),
+    radial-gradient(35% 40% at 58% 80%, rgba(20, 180, 140, 0.22), transparent 70%),
+    radial-gradient(30% 30% at 12% 12%, rgba(11, 122, 75, 0.35), transparent 70%);
+  animation: drift 18s ease-in-out infinite;
+}
+
+.inner {
+  @include wrap;
+  position: relative;
+  display: grid;
+  gap: 56px;
+  align-items: center;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.title {
+  font-family: $display;
+  font-size: clamp(44px, 5.4vw, 76px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  animation: rise 0.8s $ease both;
+}
+
+.lead {
+  @include lead;
+  color: $on-ink-muted;
+  animation: rise 0.8s $ease 0.1s both;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  animation: rise 0.8s $ease 0.2s both;
+}
+
+.primary {
+  @include pill-button;
+  background: #fff;
+  color: $ink;
+
+  &:hover {
+    box-shadow: 0 12px 30px rgba(110, 231, 176, 0.3);
+  }
+}
+
+.ghost {
+  @include pill-button;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: $on-ink;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.note {
+  font-size: 14px;
+  color: $on-ink-muted;
+}
+
+.stage {
+  position: relative;
+  height: 560px;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  color: $ink;
+}
+
+.shop,
+.phone,
+.alert {
+  position: absolute;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+}
+
+.shop {
+  top: 0;
+  right: 0;
+  width: 78%;
+  padding: 16px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  animation: rise 0.9s $ease 0.2s both;
+}
+
+.shopBar,
+.phoneBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: $green;
+  color: #fff;
+  font-size: 14px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e4f3eb;
+  color: $green;
+  font-size: 11px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+  padding-left: 31%;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+
+  strong {
+    font-size: 13px;
+  }
+}
+
+.phone {
+  left: 0;
+  bottom: 0;
+  width: min(240px, 58%);
+  height: 430px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 7px solid #0d1f18;
+  border-radius: 38px;
+  background: #e9efe9;
+  animation: rise 0.9s $ease 0.35s both;
+}
+
+.phoneBar {
+  padding: 12px 14px;
+  background: $forest;
+  color: #fff;
+}
+
+.thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+
+  p {
+    max-width: 88%;
+    padding: 8px 11px;
+    border-radius: 14px;
+    animation: rise 0.45s $ease var(--at) both;
+  }
+}
+
+.theirs {
+  align-self: flex-start;
+  background: #fff;
+  border-bottom-left-radius: 4px;
+}
+
+.mine {
+  align-self: flex-end;
+  background: #d3f5df;
+  border-bottom-right-radius: 4px;
+}
+
+.alert {
+  right: -8px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #fff;
+  font-size: 14px;
+  animation: rise 0.6s $ease 4.9s both;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    color: $muted;
+    font-size: 12px;
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $green;
+  box-shadow: 0 0 0 5px rgba(11, 122, 75, 0.18);
+}
+
+@media (min-width: 1020px) {
+  .hero {
+    min-height: min(900px, 100svh);
+    display: flex;
+    align-items: center;
+  }
+
+  .inner {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .stage {
+    height: 520px;
+  }
+
+  .shop {
+    width: 90%;
+  }
+
+  .products {
+    padding-left: 56%;
+    grid-template-columns: 1fr;
+
+    > :nth-child(n + 3) {
+      display: none;
+    }
+  }
+
+  .alert {
+    bottom: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .title,
+  .lead,
+  .buttons,
+  .shop,
+  .phone,
+  .thread p,
+  .alert {
+    animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .phone {
+    width: 56%;
+    height: 380px;
+  }
+}

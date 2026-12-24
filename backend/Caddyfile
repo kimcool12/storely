@@ -1,0 +1,7 @@
+# caddy run --config Caddyfile   (gets an HTTPS certificate by itself)
+# Change the domain. Then set WEB_URL=https://your-domain and TRUSTED_PROXIES=1.
+storely.example.com {
+	@api path /api/* /uploads/* /webhook /webhooks/*
+	reverse_proxy @api localhost:8080
+	reverse_proxy localhost:3000
+}

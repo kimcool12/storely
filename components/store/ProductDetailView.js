@@ -28,9 +28,10 @@ export default function ProductDetailView({ product, store }) {
   }
 
   return (
-    <BuyerPage>
+    <BuyerPage wide>
       <BuyerTopBar storeSlug={store.slug} backHref={`/store/${store.slug}`} />
 
+      <div className={styles.layout}>
       <div className={styles.photo}>
         {product.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -47,6 +48,7 @@ export default function ProductDetailView({ product, store }) {
         )}
       </div>
 
+      <div className={styles.side}>
       <section className={styles.info}>
         <div className={styles.tags}>
           <span className={styles.tagCategory}>{product.category}</span>
@@ -147,6 +149,8 @@ export default function ProductDetailView({ product, store }) {
               ? "Added to cart ✓"
               : `Add to cart · ${formatPrice(product.price * qty)}`}
         </button>
+      </div>
+        </div>
       </div>
     </BuyerPage>
   );

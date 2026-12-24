@@ -1,0 +1,63 @@
+@use "../../styles/variables" as *;
+
+// The landing page's own palette. It stays the same in every theme.
+$ink: #04150f;
+$ink-2: #0a241a;
+$forest: #0b3d2b;
+$green: #0b7a4b;
+$mint: #6ee7b0;
+$paper: #f3f8f5;
+$line: #dbe7e0;
+$muted: #54685e;
+$on-ink: #f2fbf6;
+$on-ink-muted: #a9c4b6;
+$line-on-ink: rgba(255, 255, 255, 0.12);
+
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$display: var(--font-display, var(--font-inter)), system-ui, sans-serif;
+
+@mixin wrap {
+  width: min(1200px, 100% - 40px);
+  margin-inline: auto;
+}
+
+@mixin h2 {
+  font-family: $display;
+  font-size: clamp(32px, 4.6vw, 60px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@mixin lead {
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.6;
+  max-width: 34em;
+}
+
+@mixin pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    transform 0.2s $ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $mint;
+    outline-offset: 3px;
+  }
+}

@@ -1,16 +1,30 @@
 import Navbar from "@/components/layout/Navbar/Navbar";
-import Hero from "@/components/home/Hero/Hero";
-import HowItWorks from "@/components/home/HowItWorks/HowItWorks";
-import Trust from "@/components/home/Trust/Trust";
 import Footer from "@/components/layout/Footer/Footer";
+import Hero from "@/components/landing/Hero";
+import Channels from "@/components/landing/Channels";
+import Steps from "@/components/landing/Steps";
+import Features from "@/components/landing/Features";
+import TrustRules from "@/components/landing/TrustRules";
+import Plans from "@/components/landing/Plans";
+import FinalCta from "@/components/landing/FinalCta";
+
+export const metadata = {
+  title: "Storely | Your WhatsApp, now a real shop",
+  description:
+    "Put your products on one link and get orders on WhatsApp. Free to start.",
+};
 
 export default function Home() {
   return (
     <main>
-      <Navbar />
+      <Navbar overDark />
       <Hero />
-      <HowItWorks />
-      <Trust />
+      <Channels />
+      <Steps />
+      <Features />
+      <TrustRules />
+      <Plans />
+      <FinalCta />
       <Footer />
     </main>
   );

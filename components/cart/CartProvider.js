@@ -1,5 +1,11 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "storely-carts";
@@ -25,6 +31,19 @@ export function CartProvider({ children }) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(carts));
     } catch {}
   }, [carts, loaded]);
+
+  // bring saved items up to date with the store's current prices and stock
+  const syncCart = useCallback((slug, products) => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    setCarts((all) => {
+      const items = all[slug];
+      if (!items) return all;
+      const next = items
+        .filter((item) => byId.get(item.id)?.available)
+        .map((item) => ({ ...item, ...byId.get(item.id) }));
+      return { ...all, [slug]: next };
+    });
+  }, []);
 
   function getCart(slug) {
     return carts[slug] ?? [];
@@ -80,6 +99,7 @@ export function CartProvider({ children }) {
     <CartContext.Provider
       value={{
         getCart,
+        syncCart,
         getQty,
         addToCart,
         updateQty,

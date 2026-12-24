@@ -1,0 +1,5 @@
+.env
+*.exe
+load
+uploads
+**/*_test.go

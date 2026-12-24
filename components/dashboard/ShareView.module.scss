@@ -49,9 +49,9 @@
 }
 
 .chipActive {
-  background: #0f6e8c;
+  background: #0b7a4b;
   color: #fff;
-  border-color: #0f6e8c;
+  border-color: #0b7a4b;
 }
 
 .notice {
@@ -69,14 +69,14 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: #e6f1f5;
+  background: #e4f3eb;
   border-radius: 16px;
 }
 
 .linkLabel {
   font-size: 12px;
   font-weight: 500;
-  color: #0f6e8c;
+  color: #0b7a4b;
 }
 
 .link {
@@ -112,9 +112,9 @@
 }
 
 .copyButton {
-  background: #0f6e8c;
+  background: #0b7a4b;
   color: #fff;
-  border: 1px solid #0f6e8c;
+  border: 1px solid #0b7a4b;
 }
 
 .openButton {
@@ -202,7 +202,7 @@
   gap: 12px;
   padding: 14px;
   background: #fff;
-  border: 2px solid #0f6e8c;
+  border: 2px solid #0b7a4b;
   border-radius: 16px;
 }
 
@@ -219,7 +219,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  background: #e6f1f5;
+  background: #e4f3eb;
   border-radius: 22px;
 }
 
@@ -246,8 +246,8 @@
 
 .newPill {
   padding: 4px 10px;
-  background: #e6f1f5;
-  color: #0f6e8c;
+  background: #e4f3eb;
+  color: #0b7a4b;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -265,7 +265,7 @@
   justify-content: center;
   gap: 8px;
   padding: 14px 16px;
-  background: #0f6e8c;
+  background: #0b7a4b;
   color: #fff;
   border: none;
   border-radius: 12px;
@@ -323,7 +323,7 @@
   flex-shrink: 0;
   width: 34px;
   height: 34px;
-  background: #e6f1f5;
+  background: #e4f3eb;
   border-radius: 17px;
 }
 
@@ -362,7 +362,7 @@
   padding: 0;
   background: none;
   border: none;
-  color: #0f6e8c;
+  color: #0b7a4b;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -437,5 +437,30 @@
   .openButton,
   .connectButton {
     transition: none;
+  }
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .board {
+    display: block;
+    columns: 2;
+    column-gap: 22px;
+
+    > * {
+      break-inside: avoid;
+      margin-bottom: 22px;
+    }
+
+    > .heading,
+    > .chips,
+    > .notice {
+      column-span: all;
+    }
   }
 }

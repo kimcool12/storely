@@ -1,39 +1,35 @@
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
-import { getSellerContext } from "@/lib/seller";
+"use client";
+import { notFound, useParams } from "next/navigation";
+import Screen from "@/components/dashboard/Screen";
 import ProductForm from "@/components/dashboard/ProductForm";
+import { useData } from "@/lib/cache";
 
-export default async function EditProductPage({ params }) {
-  await connection();
-  const { id } = await params;
+export default function EditProductPage() {
+  const { id } = useParams();
   if (!/^\d+$/.test(id)) notFound();
 
-  const { supabase, stores } = await getSellerContext();
-
-  const { data: p } = await supabase
-    .from("products")
-    .select(
-      "id, store_id, name, price, category, description, available, image_url",
-    )
-    .eq("id", id)
-    .maybeSingle();
-
-  // only the owner of the store can open the edit screen
-  if (!p || !stores.some((s) => s.id === p.store_id)) notFound();
+  // the API answers "not found" for another seller's product
+  const me = useData("/me");
+  const product = useData(`/products/${id}`);
+  if (product.error?.status === 404) notFound();
 
   return (
-    <ProductForm
-      stores={stores}
-      product={{
-        id: p.id,
-        storeId: p.store_id,
-        name: p.name,
-        price: p.price,
-        category: p.category ?? "",
-        description: p.description ?? "",
-        available: p.available,
-        imageUrl: p.image_url ?? "",
-      }}
-    />
+    <Screen queries={[me, product]} confirmed>
+      {({ stores }, p) => (
+        <ProductForm
+          stores={stores ?? []}
+          product={{
+            id: p.id,
+            storeId: p.store_id,
+            name: p.name,
+            price: p.price,
+            category: p.category,
+            description: p.description,
+            available: p.available,
+            imageUrl: p.image_url,
+          }}
+        />
+      )}
+    </Screen>
   );
 }

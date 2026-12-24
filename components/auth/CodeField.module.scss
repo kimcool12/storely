@@ -1,0 +1,28 @@
+@use "../../styles/variables" as *;
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: $secondary-text;
+}
+
+.resend {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: $accent;
+  cursor: pointer;
+
+  &:disabled {
+    color: $secondary-text;
+    cursor: default;
+  }
+}

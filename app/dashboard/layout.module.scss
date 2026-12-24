@@ -1,9 +1,29 @@
 .shell {
+  min-height: 100dvh;
+}
+
+.content {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 100dvh;
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
   padding: 16px 16px 112px;
+}
+
+@media (min-width: 960px) {
+  .shell {
+    padding-left: 248px;
+  }
+
+  .content {
+    gap: 22px;
+    max-width: 1120px;
+    padding: 36px 40px 64px;
+  }
+
+  .narrow {
+    max-width: 720px;
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/components/layout/Logo/Logo";
 import styles from "./SellerTabBar.module.scss";
 
 const tabs = [
@@ -12,15 +13,18 @@ const tabs = [
 
 export default function SellerTabBar() {
   const pathname = usePathname();
-  // add/edit product and the profile sub-screens have no tab bar in the design
-  if (
+  // on phones the add/edit and profile sub-screens have no tab bar
+  const sub =
     pathname.startsWith("/dashboard/products/") ||
-    pathname.startsWith("/dashboard/profile/")
-  ) {
-    return null;
-  }
+    pathname.startsWith("/dashboard/profile/");
   return (
-    <nav className={styles.bar} aria-label="Seller">
+    <nav
+      className={`${styles.bar} ${sub ? styles.sub : ""}`}
+      aria-label="Seller"
+    >
+      <div className={styles.logo}>
+        <Logo reversed />
+      </div>
       {tabs.map((tab) => {
         const active =
           tab.href === "/dashboard"

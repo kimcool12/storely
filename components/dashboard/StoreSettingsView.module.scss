@@ -357,6 +357,28 @@ $danger-border: #f4c7c3;
   }
 }
 
+.verify {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+}
+
+.verifyTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: $text;
+}
+
+.verifyText {
+  font-size: 13px;
+  line-height: 1.5;
+  color: $secondary-text;
+}
+
 .verifyRow {
   display: flex;
   align-items: center;
@@ -368,22 +390,22 @@ $danger-border: #f4c7c3;
   flex-shrink: 0;
   width: 10px;
   height: 10px;
-  background: #c9dce5;
+  background: $border;
   border-radius: 5px;
 }
 
 .verifyDotOn {
-  background: #1e7a4f;
+  background: $accent;
 }
 
 .verifyLabel {
   flex: 1;
   font-weight: 500;
-  color: #1a2330;
+  color: $text;
 }
 
 .verifyValue {
-  color: #5b6877;
+  color: $secondary-text;
   text-align: right;
 }
 
@@ -392,9 +414,9 @@ $danger-border: #f4c7c3;
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  background: #fff;
-  border: 1px solid #dce3ea;
-  border-radius: 16px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
 }
 
 .appearanceText {
@@ -418,10 +440,34 @@ $danger-border: #f4c7c3;
 
 .proPill {
   padding: 4px 10px;
-  background: #e6f1f5;
-  color: #0f6e8c;
+  background: #e4f3eb;
+  color: #0b7a4b;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .board {
+    display: block;
+    columns: 2;
+    column-gap: 22px;
+
+    > * {
+      break-inside: avoid;
+      margin-bottom: 22px;
+    }
+
+    > .topbar,
+    > .header {
+      column-span: all;
+    }
+  }
 }
