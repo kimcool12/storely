@@ -10,8 +10,8 @@ const benefits = [
   },
   {
     icon: "star",
-    title: "Reviews that can’t be faked",
-    text: "Only buyers whose delivery the seller confirmed can leave a review.",
+    title: "Reviews from real orders",
+    text: "A review needs a delivered order and the buyer’s own confirmation.",
   },
   {
     icon: "chart",
@@ -30,11 +30,11 @@ export default function Trust() {
         they are ordering from.
       </p>
 
-      <div className={styles.card}>
+      <div className={styles.card} aria-label="Example store">
         <div className={styles.cardHeader}>
           <div className={styles.avatar}>T</div>
           <div className={styles.shop}>
-            <span className={styles.shopName}>Tunde’s Gadgets</span>
+            <span className={styles.shopName}>Tunde’s Gadgets (example)</span>
             <span className={styles.badge}>
               <Icon name="check-badge" size={12} />
               Verified seller
