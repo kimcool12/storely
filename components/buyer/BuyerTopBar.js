@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon/Icon";
-import Logo from "@/components/layout/Logo/Logo";
+import BrandMark from "@/components/brand/BrandMark";
+import { useBrand } from "@/components/brand/BrandShell";
 import { useCart } from "@/components/cart/CartProvider";
 import styles from "./BuyerTopBar.module.scss";
 
 export default function BuyerTopBar({ storeSlug, backHref }) {
   const { getCount } = useCart();
+  const brand = useBrand();
   const count = storeSlug ? getCount(storeSlug) : 0;
 
   return (
@@ -17,7 +19,7 @@ export default function BuyerTopBar({ storeSlug, backHref }) {
             <Icon name="back" size={24} />
           </Link>
         )}
-        <Logo />
+        <BrandMark brand={brand} />
       </div>
 
       {storeSlug && (
