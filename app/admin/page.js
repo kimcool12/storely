@@ -1,100 +1,105 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { useState } from "react";
+import { SCREENS } from "./data";
 import styles from "./admin.module.scss";
 
-const CARDS = [
-  ["users", "Total users"],
-  ["new_users", "New in 7 days"],
-  ["waiting", "Waiting for email code"],
-  ["stores", "Stores"],
-  ["products", "Products"],
-  ["orders", "Orders"],
-  ["pro", "On Pro"],
-  ["business", "On Business"],
-];
-
 export default function AdminPage() {
-  const [overview, setOverview] = useState(null);
-  const [users, setUsers] = useState(null);
+  const [name, setName] = useState("Overview");
   const [search, setSearch] = useState("");
-  const [error, setError] = useState("");
+  const [changed, setChanged] = useState({}); // item -> true once suspended or hidden
+  const [log, setLog] = useState([]);
 
-  const explain = (e) =>
-    setError(
-      e.status === 401
-        ? "Log in first, then open this page again."
-        : e.status === 404
-          ? "This account is not an admin."
-          : e.message,
-    );
+  // Sample screens are for your laptop only, never the live site.
+  if (process.env.NODE_ENV === "production") {
+    return <main className={styles.content}>This page isn’t available.</main>;
+  }
 
-  useEffect(() => {
-    api("/admin/overview").then(setOverview).catch(explain);
-  }, []);
+  const screen = SCREENS[name];
+  const rows = (name === "Activity log" ? log : screen.rows).filter((row) =>
+    row.join(" ").toLowerCase().includes(search.toLowerCase()),
+  );
 
-  useEffect(() => {
-    let current = true;
-    const wait = setTimeout(() => {
-      api(`/admin/users?q=${encodeURIComponent(search)}`)
-        .then((data) => current && setUsers(data.users ?? []))
-        .catch(explain);
-    }, 300);
-    return () => {
-      current = false;
-      clearTimeout(wait);
-    };
-  }, [search]);
+  const open = (next) => {
+    setName(next);
+    setSearch("");
+  };
 
-  if (error) return <main className={styles.page}>{error}</main>;
+  const toggle = (item, isOff) => {
+    const action = screen.actions[isOff ? 1 : 0];
+    if (!window.confirm(`${action} “${item}”?`)) return;
+    setChanged({ ...changed, [item]: !isOff });
+    setLog([[new Date().toLocaleString("en-GB"), action, item], ...log]);
+  };
 
   return (
-    <main className={styles.page}>
-      <h1>Storely Admin</h1>
-
-      <dl className={styles.cards}>
-        {CARDS.map(([key, label]) => (
-          <div key={key}>
-            <dt>{label}</dt>
-            <dd>{overview ? overview[key] : "…"}</dd>
-          </div>
+    <div className={styles.shell}>
+      <nav className={styles.menu}>
+        <strong>Storely Admin</strong>
+        {Object.keys(SCREENS).map((n) => (
+          <button key={n} aria-current={n === name ? "page" : undefined} onClick={() => open(n)}>
+            {n}
+          </button>
         ))}
-      </dl>
+      </nav>
 
-      <label className={styles.search}>
-        Search by name, email or store
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </label>
+      <main className={styles.content}>
+        <h1>{name}</h1>
+        <p>Sample data. Nothing here changes the real app.</p>
 
-      <div className={styles.table}>
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Signed up</th>
-              <th>Plan</th>
-              <th>Stores</th>
-              <th>Products</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users?.map((u) => (
-              <tr key={u.email}>
-                <td>{u.name}</td>
-                <td>{u.email}</td>
-                <td>{new Date(u.joined_at).toLocaleDateString("en-GB", { dateStyle: "medium" })}</td>
-                <td>{u.plan}</td>
-                <td>{u.stores || "None"}</td>
-                <td>{u.products}</td>
-              </tr>
+        {screen.cards && (
+          <dl className={styles.cards}>
+            {screen.cards.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {users === null && <p>Loading users…</p>}
-      {users?.length === 0 && <p>No users match that search.</p>}
-    </main>
+          </dl>
+        )}
+
+        <input
+          type="search"
+          aria-label={`Search ${name}`}
+          placeholder="Search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <div className={styles.table}>
+          <table>
+            <thead>
+              <tr>
+                {screen.columns.map((c) => (
+                  <th key={c}>{c}</th>
+                ))}
+                {screen.actions && <th>Action</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => {
+                const item = name === "Stores" ? row[0] : row[1];
+                const last = row[row.length - 1];
+                const isOff = changed[item] ?? last === "Suspended";
+                const status = isOff ? (name === "Stores" ? "Suspended" : "Hidden") : name === "Stores" ? "Active" : "Visible";
+                return (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j}>{screen.actions && j === row.length - 1 ? status : cell}</td>
+                    ))}
+                    {screen.actions && (
+                      <td>
+                        <button onClick={() => toggle(item, isOff)}>{screen.actions[isOff ? 1 : 0]}</button>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {rows.length === 0 && <p>Nothing to show yet.</p>}
+      </main>
+    </div>
   );
 }

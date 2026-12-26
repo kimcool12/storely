@@ -1,15 +1,77 @@
-.page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 32px 16px;
+.shell {
+  display: flex;
+  min-height: 100vh;
   color: #14201b;
+
+  @media (max-width: 700px) {
+    flex-direction: column;
+  }
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+  padding: 24px 14px;
+  background: #0f3d2e;
+  color: #fff;
+
+  strong {
+    padding: 0 14px 16px;
+    font-size: 20px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &[aria-current] {
+      background: #1f6b50;
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 700px) {
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    strong {
+      width: 100%;
+    }
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 20px;
+
+  input,
+  td button {
+    min-height: 44px;
+    margin-bottom: 8px;
+    padding: 0 14px;
+    border: 1px solid #0f3d2e;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+  }
 }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
-  margin: 24px 0;
+  margin: 20px 0;
 
   div {
     padding: 16px;
@@ -22,21 +84,6 @@
     margin: 6px 0 0;
     font-size: 28px;
     font-weight: 700;
-  }
-}
-
-.search {
-  display: grid;
-  gap: 6px;
-  max-width: 360px;
-  margin-bottom: 16px;
-
-  input {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid #dce3ea;
-    border-radius: 8px;
-    font: inherit;
   }
 }
 
