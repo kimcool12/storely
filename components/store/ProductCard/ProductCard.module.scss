@@ -6,7 +6,7 @@
   overflow: hidden;
   background: $card;
   border: 1px solid $border;
-  border-radius: 16px;
+  border-radius: $radius-card;
 }
 
 .photo {
@@ -74,7 +74,7 @@
 .unavailable {
   height: 36px;
   border: none;
-  border-radius: 10px;
+  border-radius: $radius-control;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -104,7 +104,7 @@
   height: 36px;
   padding: 0 4px;
   background: $accent-tint;
-  border-radius: 10px;
+  border-radius: $radius-control;
 }
 
 .stepButton {
@@ -117,7 +117,7 @@
   background: $card;
   color: $text;
   border: none;
-  border-radius: 8px;
+  border-radius: $radius-control;
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -133,5 +133,20 @@
 @media (prefers-reduced-motion: reduce) {
   .add {
     transition: none;
+  }
+}
+
+.row {
+  flex-direction: row;
+
+  .photo {
+    flex: 0 0 36%;
+    height: auto;
+    min-height: 128px;
+  }
+
+  .info {
+    justify-content: space-between;
+    min-width: 0;
   }
 }

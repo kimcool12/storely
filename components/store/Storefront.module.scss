@@ -1,4 +1,4 @@
-@use "../../../styles/variables" as *;
+@use "../../styles/variables" as *;
 
 .header {
   display: flex;
@@ -7,7 +7,7 @@
   padding: 16px;
   background: $card;
   border: 1px solid $border;
-  border-radius: 16px;
+  border-radius: $radius-card;
 }
 
 .identity {
@@ -25,7 +25,7 @@
   height: 56px;
   background: $accent;
   color: $text-on-accent;
-  border-radius: 28px;
+  border-radius: 50%;
   font-size: 24px;
   font-weight: 600;
 }
@@ -73,7 +73,7 @@
   gap: 2px;
   padding: 12px;
   background: $background;
-  border-radius: 12px;
+  border-radius: $radius-control;
 }
 
 .statvalue {
@@ -91,7 +91,7 @@
   padding: 12px;
   background: $accent-tint;
   color: $accent;
-  border-radius: 12px;
+  border-radius: $radius-control;
   font-size: 13px;
   font-weight: 500;
   line-height: 19px;
@@ -163,7 +163,7 @@
   flex-shrink: 0;
   width: 56px;
   height: 56px;
-  border-radius: 28px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -181,7 +181,7 @@
     gap: 20px 40px;
     align-items: center;
     padding: 36px;
-    border-radius: 28px;
+    border-radius: $radius-card;
     background:
       radial-gradient(60% 130% at 100% 0%, $accent-tint, transparent 75%),
       $card;
@@ -195,7 +195,7 @@
   .logo {
     width: 84px;
     height: 84px;
-    border-radius: 42px;
+    border-radius: 50%;
   }
 
   .reviews {
@@ -206,5 +206,42 @@
 
   .reviewsHead {
     grid-column: 1 / -1;
+  }
+}
+
+.banner {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  border-radius: $radius-card;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headline {
+  font-size: 24px;
+  line-height: 1.15;
+  color: $text;
+}
+
+.about {
+  max-width: 65ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: $secondary-text;
+  white-space: pre-line;
+}
+
+@media (min-width: 960px) {
+  .banner {
+    aspect-ratio: 16 / 5;
+  }
+
+  .headline {
+    font-size: 34px;
   }
 }

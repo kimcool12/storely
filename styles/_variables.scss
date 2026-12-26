@@ -13,9 +13,9 @@ $verified-tint: var(--verified-tint, #e6f4ec);
 $photo-placeholder: var(--photo-placeholder, #e4eee9);
 
 //border radius
-$radius-card: 20px;
-$radius-control: 14px;
-$radius-pill: 999px;
+$radius-card: var(--radius-card, 20px);
+$radius-control: var(--radius-control, 14px);
+$radius-pill: var(--radius-pill, 999px);
 
 //spaccing
 $space-1: 4px;

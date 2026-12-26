@@ -6,7 +6,8 @@ import { formatPrice } from "@/lib/formatPrice";
 import ProductCard from "../ProductCard/ProductCard";
 import styles from "./ProductList.module.scss";
 
-export default function ProductList({ products, storeSlug }) {
+export default function ProductList({ products, storeSlug, layout }) {
+  const list = layout === "list";
   const [active, setActive] = useState("All");
   const { addToCart, updateQty, removeFromCart, getQty, getTotal, getCount } =
     useCart();
@@ -48,9 +49,10 @@ export default function ProductList({ products, storeSlug }) {
         </p>
       </div>
 
-      <div className={styles.grid}>
+      <div className={`${styles.grid} ${list ? styles.list : ""}`}>
         {visibleProducts.map((product) => (
           <ProductCard
+            row={list}
             key={product.id}
             href={`/store/${storeSlug}/product/${product.id}`}
             name={product.name}

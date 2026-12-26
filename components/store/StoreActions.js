@@ -9,7 +9,7 @@ export default function StoreActions({ storeName, slug, whatsappNumber }) {
 
   const askLink = buildWhatsAppLink(
     whatsappNumber,
-    `Hello ${storeName}! I have a question about your store on Storely.`,
+    `Hello ${storeName}! I have a question about your store.`,
   );
 
   async function share() {
