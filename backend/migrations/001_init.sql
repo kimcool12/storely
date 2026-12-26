@@ -148,3 +148,6 @@ alter table users add column if not exists wa_id text;
 create unique index if not exists users_wa_idx on users (wa_id);
 alter table email_codes drop constraint if exists email_codes_purpose_check;
 alter table email_codes add constraint email_codes_purpose_check check (purpose in ('signup','reset','whatsapp'));
+
+-- how a paid store's own website looks
+alter table stores add column if not exists theme jsonb not null default '{}';

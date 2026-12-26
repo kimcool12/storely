@@ -33,12 +33,13 @@ type Store struct {
 	Greeting    string `json:"greeting"`
 	Active      bool   `json:"active"` // false when the plan has no room for it
 	Paid        bool   `json:"paid"`
+	Theme       Theme  `json:"theme"`
 	// how many of its products the plan shows; 0 means all
 	ProductLimit int `json:"-"`
 }
 
 const storeSelect = `select s.id::text, s.owner_id::text, s.name, s.slug, s.category, s.city, s.whatsapp_number,
-	s.delivery_fee, s.verified, coalesce(s.brand_color,''), coalesce(s.logo_url,''), coalesce(s.greeting,''),
+	s.delivery_fee, s.verified, coalesce(s.brand_color,''), coalesce(s.logo_url,''), coalesce(s.greeting,''), s.theme,
 	(select count(*) from stores o where o.owner_id = s.owner_id and (o.created_at, o.id) < (s.created_at, s.id)),
 	` + effectivePlan + `
 	from stores s join users u on u.id = s.owner_id `
@@ -48,7 +49,7 @@ func scanStore(row pgx.CollectableRow) (Store, error) {
 	var older int
 	var planName string
 	err := row.Scan(&s.ID, &s.OwnerID, &s.Name, &s.Slug, &s.Category, &s.City, &s.WhatsApp, &s.DeliveryFee,
-		&s.Verified, &s.BrandColor, &s.LogoURL, &s.Greeting, &older, &planName)
+		&s.Verified, &s.BrandColor, &s.LogoURL, &s.Greeting, &s.Theme, &older, &planName)
 	p := Plans[planName]
 	s.Active = p.Stores == 0 || older < p.Stores
 	s.Paid = planName != "free"
@@ -81,7 +82,7 @@ func (s *Shop) Public(ctx context.Context, slug string) (*Store, error) {
 	}
 	st := &list[0]
 	if !st.Paid {
-		st.BrandColor, st.LogoURL, st.Greeting = "", "", ""
+		st.BrandColor, st.LogoURL, st.Greeting, st.Theme = "", "", "", Theme{}
 	}
 	return st, nil
 }
@@ -103,6 +104,7 @@ func (s *Shop) Owned(ctx context.Context, userID, storeID string) (*Store, error
 type StoreInput struct {
 	Name, Slug, Category, City, WhatsApp, BrandColor, LogoURL, Greeting *string
 	DeliveryFee                                                         *int64
+	Theme                                                               *Theme
 }
 
 func (in *StoreInput) UnmarshalJSON(raw []byte) error {
@@ -116,9 +118,10 @@ func (in *StoreInput) UnmarshalJSON(raw []byte) error {
 		LogoURL     *string `json:"logo_url"`
 		Greeting    *string `json:"greeting"`
 		DeliveryFee *int64  `json:"delivery_fee"`
+		Theme       *Theme  `json:"theme"`
 	}
 	err := json.Unmarshal(raw, &v)
-	*in = StoreInput{v.Name, v.Slug, v.Category, v.City, v.WhatsApp, v.BrandColor, v.LogoURL, v.Greeting, v.DeliveryFee}
+	*in = StoreInput{v.Name, v.Slug, v.Category, v.City, v.WhatsApp, v.BrandColor, v.LogoURL, v.Greeting, v.DeliveryFee, v.Theme}
 	return err
 }
 
@@ -167,9 +170,16 @@ func (in StoreInput) values(s *Shop, st *Store) (map[string]any, error) {
 		}
 		out["delivery_fee"] = *in.DeliveryFee
 	}
-	if in.BrandColor != nil || in.LogoURL != nil || in.Greeting != nil {
+	if in.BrandColor != nil || in.LogoURL != nil || in.Greeting != nil || in.Theme != nil {
 		if st == nil || !st.Paid {
-			return nil, fail(http.StatusPaymentRequired, "plan", "Your logo and colour need the Pro or Business plan.")
+			return nil, fail(http.StatusPaymentRequired, "plan", "Your own store design needs the Pro or Business plan.")
+		}
+		if in.Theme != nil {
+			theme, err := in.Theme.clean(s, st.ID)
+			if err != nil {
+				return nil, err
+			}
+			out["theme"] = theme
 		}
 		if c := in.BrandColor; c != nil {
 			if !colorRe.MatchString(*c) {
@@ -232,15 +242,16 @@ func (s *Shop) CreateStore(ctx context.Context, u *User, in StoreInput) (string,
 	return id, tx.Commit(ctx)
 }
 
-// UpdateStore returns the logo that was replaced, so its file can be removed.
-func (s *Shop) UpdateStore(ctx context.Context, userID, storeID string, in StoreInput) (oldLogo string, err error) {
+// UpdateStore returns the pictures that were replaced, so their files can be
+// removed.
+func (s *Shop) UpdateStore(ctx context.Context, userID, storeID string, in StoreInput) (replaced []string, err error) {
 	st, err := s.Owned(ctx, userID, storeID)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	v, err := in.values(s, st)
 	if err != nil || len(v) == 0 {
-		return "", err
+		return nil, err
 	}
 	var sets []string
 	args := []any{st.ID}
@@ -250,12 +261,18 @@ func (s *Shop) UpdateStore(ctx context.Context, userID, storeID string, in Store
 	}
 	_, err = s.DB.Exec(ctx, `update stores set `+strings.Join(sets, ", ")+` where id = $1`, args...)
 	if isUnique(err) {
-		return "", slugTaken
+		return nil, slugTaken
+	}
+	if err != nil {
+		return nil, err
 	}
 	if l, ok := v["logo_url"]; ok && l != st.LogoURL {
-		oldLogo = st.LogoURL
+		replaced = append(replaced, st.LogoURL)
 	}
-	return oldLogo, err
+	if t, ok := v["theme"].(Theme); ok && t.Banner != st.Theme.Banner {
+		replaced = append(replaced, st.Theme.Banner)
+	}
+	return replaced, nil
 }
 
 func (s *Shop) DeleteStore(ctx context.Context, userID, storeID string) error {

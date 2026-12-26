@@ -359,8 +359,8 @@ func (s *Server) api(route func(string, http.HandlerFunc)) {
 		if err != nil {
 			return nil, err
 		}
-		old, err := sh.UpdateStore(r.Context(), u.ID, r.PathValue("id"), in)
-		if err == nil {
+		replaced, err := sh.UpdateStore(r.Context(), u.ID, r.PathValue("id"), in)
+		for _, old := range replaced {
 			s.removeUpload(old)
 		}
 		return nil, err

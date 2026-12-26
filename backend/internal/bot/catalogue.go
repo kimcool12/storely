@@ -507,7 +507,9 @@ func (c *chat) changeStore(u *shop.User, in shop.StoreInput) error {
 		}
 		return c.refuse(err)
 	}
-	c.discard(old)
+	for _, picture := range old {
+		c.discard(picture)
+	}
 	c.s.Step = ""
 	return c.storeMenu(u, c.s.ID)
 }
