@@ -284,9 +284,9 @@ export default function StoreSettingsView({
           className={styles.appearance}
         >
           <span className={styles.appearanceText}>
-            <span className={styles.appearanceTitle}>Store appearance</span>
+            <span className={styles.appearanceTitle}>Design your store</span>
             <span className={styles.appearanceSub}>
-              Logo, store name and brand color
+              Your own look, with a live preview
             </span>
           </span>
           {plan === "free" && <span className={styles.proPill}>Paid plan</span>}
