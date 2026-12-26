@@ -1,0 +1,58 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px;
+  color: #14201b;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+
+  div {
+    padding: 16px;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  dd {
+    margin: 6px 0 0;
+    font-size: 28px;
+    font-weight: 700;
+  }
+}
+
+.search {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin-bottom: 16px;
+
+  input {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #dce3ea;
+    border-radius: 8px;
+    font: inherit;
+  }
+}
+
+.table {
+  overflow-x: auto;
+  background: #fff;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e8eef0;
+  }
+}

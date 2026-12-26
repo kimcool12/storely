@@ -109,6 +109,7 @@ func (s *Server) Routes() http.Handler {
 	route("POST /webhook", s.receive)
 	route("POST /webhooks/bachs", s.bachsHook)
 	s.api(route)
+	s.adminRoutes(route)
 	mux.Handle("GET /uploads/", s.files())
 	mux.HandleFunc("GET /metrics", s.metrics)
 	return mux
