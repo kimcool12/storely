@@ -10,7 +10,7 @@ export default function ProfilePage() {
 
   return (
     <Screen queries={[me]}>
-      {({ user, stores }) => {
+      {({ user, stores, admin }) => {
         const rows = stores ?? [];
         return (
           <ProfileView
@@ -24,6 +24,7 @@ export default function ProfilePage() {
               user.plan_expires_at ? formatDate(user.plan_expires_at) : null
             }
             stores={rows}
+            admin={admin}
           />
         );
       }}

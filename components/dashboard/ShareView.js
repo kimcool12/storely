@@ -166,8 +166,9 @@ export default function ShareView({ stores }) {
 
       {!store.active && (
         <p className={styles.notice}>
-          This store is paused, so buyers can’t order yet. Upgrade your plan to
-          bring it back.
+          {store.suspended
+            ? "Storely suspended this store, so buyers can’t order. Check your email for details."
+            : "This store is paused, so buyers can’t order yet. Upgrade your plan to bring it back."}
         </p>
       )}
 

@@ -75,7 +75,7 @@
   padding: 12px 15px;
   background: $card;
   border: 1px solid $border;
-  border-radius: 16px;
+  border-radius: $radius-card;
   box-shadow: 0 8px 24px rgba(26, 35, 48, 0.14);
   transform: translateX(-50%);
   animation: barIn 0.3s ease both;
@@ -112,5 +112,15 @@
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
+  }
+}
+
+.list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 960px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

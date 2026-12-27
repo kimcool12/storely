@@ -148,3 +148,37 @@ alter table users add column if not exists wa_id text;
 create unique index if not exists users_wa_idx on users (wa_id);
 alter table email_codes drop constraint if exists email_codes_purpose_check;
 alter table email_codes add constraint email_codes_purpose_check check (purpose in ('signup','reset','whatsapp'));
+
+-- how a paid store's own website looks
+alter table stores add column if not exists theme jsonb not null default '{}';
+
+-- ---- running the platform ----
+alter table stores add column if not exists suspended boolean not null default false;
+alter table products add column if not exists hidden boolean not null default false;
+alter table reviews add column if not exists hidden boolean not null default false;
+
+-- a buyer saying a product or review should not be there
+create table if not exists reports (
+  id         bigint generated always as identity primary key,
+  kind       text not null check (kind in ('product','review')),
+  item_id    bigint not null,
+  store_id   uuid not null references stores on delete cascade,
+  reason     text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists reports_item_idx on reports (kind, item_id);
+
+create table if not exists store_visits (
+  store_id uuid not null references stores on delete cascade,
+  day      date not null default current_date,
+  visits   int not null default 1,
+  primary key (store_id, day)
+);
+
+create table if not exists admin_log (
+  id          bigint generated always as identity primary key,
+  admin_email text not null,
+  action      text not null,
+  item        text not null,
+  created_at  timestamptz not null default now()
+);

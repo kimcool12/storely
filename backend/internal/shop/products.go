@@ -16,9 +16,10 @@ type Product struct {
 	Description string `json:"description"`
 	ImageURL    string `json:"image_url"`
 	Available   bool   `json:"available"`
+	Hidden      bool   `json:"hidden"` // taken down by Storely
 }
 
-const productSelect = `select id, store_id::text, name, price, category, description, image_url, available from products `
+const productSelect = `select id, store_id::text, name, price, category, description, image_url, available, hidden from products `
 
 func (s *Shop) products(ctx context.Context, where string, args ...any) ([]Product, error) {
 	rows, err := s.DB.Query(ctx, productSelect+where, args...)
@@ -37,7 +38,7 @@ func (s *Shop) Shelf(ctx context.Context, st *Store) ([]Product, error) {
 	if st.ProductLimit > 0 {
 		limit = st.ProductLimit
 	}
-	list, err := s.products(ctx, `where store_id = $1 order by created_at, id limit $2`, st.ID, limit)
+	list, err := s.products(ctx, `where store_id = $1 and not hidden order by created_at, id limit $2`, st.ID, limit)
 	for i := range list {
 		if list[i].Category == "" {
 			list[i].Category = st.Category

@@ -29,6 +29,8 @@ type Config struct {
 	GraphURL, SellerTemplate, TemplateLang               string
 
 	MetricsToken string
+
+	AdminEmails []string
 }
 
 // loadFile sets variables from a .env file without overriding real ones.
@@ -96,6 +98,7 @@ func Load() (Config, error) {
 		SellerTemplate:     os.Getenv("WHATSAPP_SELLER_TEMPLATE"),
 		TemplateLang:       get("WHATSAPP_TEMPLATE_LANG", "en"),
 		MetricsToken:       os.Getenv("METRICS_TOKEN"),
+		AdminEmails:        strings.Fields(strings.ToLower(strings.ReplaceAll(os.Getenv("ADMIN_EMAILS"), ",", " "))),
 	}
 	// Cloudinary's dashboard gives all three in one line
 	if u, err := url.Parse(os.Getenv("CLOUDINARY_URL")); err == nil && u.Scheme == "cloudinary" {

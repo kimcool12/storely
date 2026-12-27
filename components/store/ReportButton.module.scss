@@ -1,0 +1,46 @@
+@use "../../styles/variables" as *;
+
+.report {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.link {
+  background: none;
+  border: 0;
+  color: $secondary-text;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  button {
+    padding: 8px 12px;
+    background: $card;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    color: $text;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  p {
+    width: 100%;
+    color: $error;
+    font-size: 12px;
+  }
+}
+
+.thanks {
+  color: $secondary-text;
+  font-size: 12px;
+}

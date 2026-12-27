@@ -24,7 +24,7 @@
   padding: 16px;
   background: $card;
   border: 1px solid $border;
-  border-radius: 16px;
+  border-radius: $radius-card;
 }
 
 .average {
@@ -97,7 +97,7 @@
   padding: 12px;
   background: $accent-tint;
   color: $accent;
-  border-radius: 12px;
+  border-radius: $radius-control;
   font-size: 13px;
   font-weight: 500;
 

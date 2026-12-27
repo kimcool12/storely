@@ -54,10 +54,11 @@ type Review struct {
 	Reply     string    `json:"reply"`
 	Bought    string    `json:"bought"`
 	BoughtAt  time.Time `json:"bought_at"`
+	Hidden    bool      `json:"hidden"`
 }
 
 const reviewSelect = `select r.id, s.name, r.reviewer_name, r.rating, r.text, r.photo_url, r.reply,
-	coalesce((select string_agg(i.name, ', ') from order_items i where i.order_id = o.id), ''), o.created_at
+	coalesce((select string_agg(i.name, ', ') from order_items i where i.order_id = o.id), ''), o.created_at, r.hidden
 	from reviews r join stores s on s.id = r.store_id join orders o on o.id = r.order_id `
 
 func (s *Shop) reviews(ctx context.Context, where, arg string) ([]Review, error) {
@@ -69,7 +70,7 @@ func (s *Shop) reviews(ctx context.Context, where, arg string) ([]Review, error)
 }
 
 func (s *Shop) StoreReviews(ctx context.Context, storeID string) ([]Review, error) {
-	return s.reviews(ctx, `where r.store_id = $1`, storeID)
+	return s.reviews(ctx, `where r.store_id = $1 and not r.hidden`, storeID)
 }
 
 func (s *Shop) MyReviews(ctx context.Context, userID string) ([]Review, error) {
@@ -94,7 +95,7 @@ type Stats struct {
 func (s *Shop) Stats(ctx context.Context, storeID string) (st Stats, err error) {
 	err = s.DB.QueryRow(ctx, `select
 		(select count(*) from orders where store_id = $1 and status = 'delivered'),
-		(select round(avg(rating), 1)::float8 from reviews where store_id = $1),
+		(select round(avg(rating), 1)::float8 from reviews where store_id = $1 and not hidden),
 		(select round(100.0 * count(*) filter (where delivered_at <= created_at + make_interval(days => $2))
 			/ nullif(count(*), 0))::int from orders where store_id = $1 and status = 'delivered')`,
 		storeID, onTimeDays).Scan(&st.Orders, &st.Rating, &st.OnTime)
@@ -128,7 +129,7 @@ func (s *Shop) Progress(ctx context.Context, storeID string) (Progress, error) {
 	}
 	p.Rating, p.OnTime = stats.Rating, stats.OnTime
 	err = s.DB.QueryRow(ctx, `select count(*), count(distinct buyer_phone),
-		(select count(*) from reviews where store_id = $1)
+		(select count(*) from reviews where store_id = $1 and not hidden)
 		from orders where store_id = $1 and buyer_confirmed_at is not null`, storeID).
 		Scan(&p.Confirmed, &p.Buyers, &p.Reviews)
 	return p, err
