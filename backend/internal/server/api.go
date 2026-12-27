@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -331,7 +332,8 @@ func (s *Server) api(route func(string, http.HandlerFunc)) {
 			return nil, err
 		}
 		products, unread, err := sh.Counts(r.Context(), u.ID)
-		return map[string]any{"user": u, "stores": stores, "product_count": products, "unread": unread}, err
+		return map[string]any{"user": u, "stores": stores, "product_count": products, "unread": unread,
+			"admin": slices.Contains(s.cfg.AdminEmails, strings.ToLower(u.Email))}, err
 	}))
 	route("PATCH /api/me", s.user(func(r *http.Request, u *shop.User) (any, error) {
 		in, err := decode[credentials](r)

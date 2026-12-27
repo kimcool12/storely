@@ -34,12 +34,13 @@ type Store struct {
 	Active      bool   `json:"active"` // false when the plan has no room for it
 	Paid        bool   `json:"paid"`
 	Theme       Theme  `json:"theme"`
+	Suspended   bool   `json:"suspended"` // switched off by Storely
 	// how many of its products the plan shows; 0 means all
 	ProductLimit int `json:"-"`
 }
 
 const storeSelect = `select s.id::text, s.owner_id::text, s.name, s.slug, s.category, s.city, s.whatsapp_number,
-	s.delivery_fee, s.verified, coalesce(s.brand_color,''), coalesce(s.logo_url,''), coalesce(s.greeting,''), s.theme,
+	s.delivery_fee, s.verified, coalesce(s.brand_color,''), coalesce(s.logo_url,''), coalesce(s.greeting,''), s.theme, s.suspended,
 	(select count(*) from stores o where o.owner_id = s.owner_id and (o.created_at, o.id) < (s.created_at, s.id)),
 	` + effectivePlan + `
 	from stores s join users u on u.id = s.owner_id `
@@ -49,9 +50,9 @@ func scanStore(row pgx.CollectableRow) (Store, error) {
 	var older int
 	var planName string
 	err := row.Scan(&s.ID, &s.OwnerID, &s.Name, &s.Slug, &s.Category, &s.City, &s.WhatsApp, &s.DeliveryFee,
-		&s.Verified, &s.BrandColor, &s.LogoURL, &s.Greeting, &s.Theme, &older, &planName)
+		&s.Verified, &s.BrandColor, &s.LogoURL, &s.Greeting, &s.Theme, &s.Suspended, &older, &planName)
 	p := Plans[planName]
-	s.Active = p.Stores == 0 || older < p.Stores
+	s.Active = !s.Suspended && (p.Stores == 0 || older < p.Stores)
 	s.Paid = planName != "free"
 	s.ProductLimit = p.Products
 	return s, err

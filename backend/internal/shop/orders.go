@@ -217,7 +217,7 @@ func (s *Shop) Dashboard(ctx context.Context, userID string) (*Dashboard, error)
 	}
 	err = s.DB.QueryRow(ctx, `select
 		(select count(*) from orders o join stores s on s.id = o.store_id where s.owner_id = $1 and o.status = 'delivered'),
-		(select round(avg(r.rating), 1)::float8 from reviews r join stores s on s.id = r.store_id where s.owner_id = $1)`,
+		(select round(avg(r.rating), 1)::float8 from reviews r join stores s on s.id = r.store_id where s.owner_id = $1 and not r.hidden)`,
 		userID).Scan(&d.DeliveredTotal, &d.Rating)
 	return d, err
 }

@@ -337,7 +337,10 @@ func (c *chat) myStores(u *shop.User) error {
 	var rows []wa.Option
 	for _, s := range stores[:min(len(stores), 9)] {
 		about := "/store/" + s.Slug
-		if !s.Active {
+		switch {
+		case s.Suspended:
+			about = "Suspended by Storely"
+		case !s.Active:
 			about = "Paused: renew your plan"
 		}
 		rows = append(rows, wa.Option{ID: "s:store:" + s.ID, Title: s.Name, Description: about})
