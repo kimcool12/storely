@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import BrandShell from "@/components/brand/BrandShell";
 import Storefront from "@/components/store/Storefront";
 import { toBrand } from "@/lib/storeBrand";
+import { api } from "@/lib/api";
 
 // The public store page. Inside the design editor's frame it also redraws with
 // the choices that have not been saved yet.
@@ -38,6 +39,19 @@ export default function StorefrontLive({ store }) {
       document.removeEventListener("click", stay, true);
     };
   }, []);
+
+  // one visit per buyer per browser session, for the admin's usage figures
+  useEffect(() => {
+    if (window.location.search.includes("preview")) return;
+    const key = `storely-visit:${store.slug}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {}
+    api(`/public/stores/${store.slug}/visit`, { method: "POST" }).catch(
+      () => {},
+    );
+  }, [store.slug]);
 
   const shown = draft
     ? {

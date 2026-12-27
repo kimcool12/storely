@@ -4,6 +4,7 @@ import Link from "next/link";
 import Icon from "@/components/ui/Icon/Icon";
 import BuyerPage from "@/components/buyer/BuyerPage";
 import BuyerTopBar from "@/components/buyer/BuyerTopBar";
+import ReportButton from "@/components/store/ReportButton";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/formatPrice";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
@@ -150,6 +151,7 @@ export default function ProductDetailView({ product, store }) {
               : `Add to cart · ${formatPrice(product.price * qty)}`}
         </button>
       </div>
+        <ReportButton kind="product" id={product.id} />
         </div>
       </div>
     </BuyerPage>

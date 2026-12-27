@@ -310,14 +310,16 @@ export default function ProductsView({ plan, stores, initialProducts }) {
                     <div className={styles.bottom}>
                       <span
                         className={`${styles.pill} ${
-                          paused
+                          paused || product.hidden
                             ? styles.pillOut
                             : product.available
                               ? styles.pillIn
                               : styles.pillOut
                         }`}
                       >
-                        {paused
+                        {product.hidden
+                          ? "Hidden by Storely"
+                          : paused
                           ? "Store paused"
                           : product.available
                             ? "In stock"
