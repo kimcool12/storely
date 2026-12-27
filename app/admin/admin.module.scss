@@ -350,7 +350,7 @@ $mint: #6ee7b0;
     gap: 10px;
     padding: 0 10px 24px;
 
-    span {
+    > span {
       padding: 2px 8px;
       border: 1px solid rgba($mint, 0.4);
       border-radius: $radius-pill;
