@@ -9,7 +9,7 @@
   height: 280px;
   overflow: hidden;
   background: #e3eaf1;
-  border-radius: 20px;
+  border-radius: $radius-card;
   font-size: 13px;
   color: $secondary-text;
 }
@@ -78,7 +78,7 @@
 .seller {
   background: $card;
   border: 1px solid $border;
-  border-radius: 16px;
+  border-radius: $radius-card;
 }
 
 .quantity {
@@ -110,7 +110,7 @@
   background: $background;
   color: $text;
   border: 1px solid $border;
-  border-radius: 16px;
+  border-radius: $radius-card;
   font-family: inherit;
   font-size: 18px;
   font-weight: 600;
@@ -170,7 +170,7 @@
   height: 44px;
   background: $accent;
   color: $text-on-accent;
-  border-radius: 22px;
+  border-radius: $radius-card;
   font-size: 18px;
   font-weight: 600;
 }
@@ -241,7 +241,7 @@
   background: $card;
   color: $text;
   border: 1px solid $border;
-  border-radius: 12px;
+  border-radius: $radius-control;
   font-size: 14px;
   font-weight: 600;
 }
@@ -252,7 +252,7 @@
   background: $accent;
   color: $text-on-accent;
   border: none;
-  border-radius: 12px;
+  border-radius: $radius-control;
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -295,7 +295,7 @@
     position: sticky;
     top: 24px;
     height: min(600px, 72vh);
-    border-radius: 28px;
+    border-radius: $radius-card;
   }
 
   .name {

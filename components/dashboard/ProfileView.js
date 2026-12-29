@@ -32,6 +32,7 @@ export default function ProfileView({
   name,
   email,
   phone,
+  admin = false,
   plan,
   storedPlan,
   expired,
@@ -145,8 +146,10 @@ export default function ProfileView({
                           : styles.pillWarn
                     }`}
                   >
-                    {!s.active
-                      ? "Paused"
+                    {s.suspended
+                      ? "Suspended"
+                      : !s.active
+                        ? "Paused"
                       : s.verified
                         ? "Verified"
                         : "Not verified yet"}
@@ -177,6 +180,11 @@ export default function ProfileView({
         <SettingsRow icon="bell" label="Alerts" href="/dashboard/alerts" />
       </section>
 
+      {admin && (
+        <Link href="/admin" className={styles.logout}>
+          Open the admin console
+        </Link>
+      )}
       <button type="button" className={styles.logout} onClick={logOut}>
         <Icon name="logout" size={18} />
         Log out

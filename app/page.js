@@ -8,12 +8,6 @@ import TrustRules from "@/components/landing/TrustRules";
 import Plans from "@/components/landing/Plans";
 import FinalCta from "@/components/landing/FinalCta";
 
-export const metadata = {
-  title: "Storely | Your WhatsApp, now a real shop",
-  description:
-    "Put your products on one link and get orders on WhatsApp. Free to start.",
-};
-
 export default function Home() {
   return (
     <main>

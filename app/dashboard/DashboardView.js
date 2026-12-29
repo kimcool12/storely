@@ -183,8 +183,9 @@ export default function DashboardView({
           ) : (
             <>
               <p className={styles.paused}>
-                This store is paused, so its link is switched off. Upgrade your
-                plan to turn it back on. Nothing is deleted.
+                {linkStore.suspended
+                  ? "Storely suspended this store, so its link is switched off. Check your email for details."
+                  : "This store is paused, so its link is switched off. Upgrade your plan to turn it back on. Nothing is deleted."}
               </p>
               <div className={styles.linkActions}>
                 <Button href="/pricing" size="compact">

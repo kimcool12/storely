@@ -13,9 +13,10 @@ export default function ProductCard({
   onAdd,
   onMinus,
   onPlus,
+  row = false,
 }) {
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} ${row ? styles.row : ""}`}>
       <Link href={href} className={styles.photo} aria-label={name}>
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

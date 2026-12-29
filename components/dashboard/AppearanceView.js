@@ -12,7 +12,67 @@ import {
   normalizeHex,
 } from "@/lib/branding";
 import { squareLogo } from "@/lib/logoImage";
+import { resizeImage } from "@/lib/productImage";
+import { SOCIALS } from "@/lib/storeBrand";
+import StorePreview from "./StorePreview";
 import styles from "./AppearanceView.module.scss";
+
+const CHOICES = [
+  {
+    key: "layout",
+    label: "Product layout",
+    options: [
+      ["", "Grid"],
+      ["list", "List"],
+    ],
+  },
+  {
+    key: "font",
+    label: "Lettering",
+    options: [
+      ["", "Bold"],
+      ["modern", "Modern"],
+      ["classic", "Classic"],
+      ["friendly", "Friendly"],
+    ],
+  },
+  {
+    key: "corners",
+    label: "Corners",
+    options: [
+      ["", "Rounded"],
+      ["soft", "Soft"],
+      ["square", "Square"],
+    ],
+  },
+  {
+    key: "background",
+    label: "Background",
+    options: [
+      ["", "White"],
+      ["tinted", "Tinted"],
+      ["dark", "Dark"],
+    ],
+  },
+];
+
+const WORDS = [
+  ["announcement", "Announcement bar", 120, "Free delivery this week"],
+  ["headline", "Headline", 80, "New arrivals are in"],
+  ["about", "About your business", 500, "What you sell and why buyers like it"],
+  ["footer_note", "Footer line", 120, "Open Monday to Saturday, 9am to 6pm"],
+];
+
+// a picture chosen but not uploaded yet, as an address the page can show
+function useLocalUrl(blob) {
+  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : ""), [blob]);
+  useEffect(() => {
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [url]);
+  return url;
+}
 
 export default function AppearanceView({ store, stores, paid }) {
   const router = useRouter();
@@ -24,26 +84,59 @@ export default function AppearanceView({ store, stores, paid }) {
   const [logoUrl, setLogoUrl] = useState(store.logo_url ?? "");
   const [greeting, setGreeting] = useState(store.greeting ?? "");
   const [newLogo, setNewLogo] = useState(null);
+  const [theme, setTheme] = useState(store.theme ?? {});
+  const [newBanner, setNewBanner] = useState(null);
+  const [view, setView] = useState("design"); // which half a phone shows
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [locked, setLocked] = useState(!paid);
 
-  const logoPreview = useMemo(
-    () => (newLogo ? URL.createObjectURL(newLogo) : ""),
-    [newLogo],
-  );
-  useEffect(() => {
-    return () => {
-      if (logoPreview) URL.revokeObjectURL(logoPreview);
-    };
-  }, [logoPreview]);
+  const logoPreview = useLocalUrl(newLogo);
+  const bannerPreview = useLocalUrl(newBanner);
 
   const shownLogo = logoPreview || logoUrl;
   const initial = name.trim().slice(0, 1).toUpperCase() || "S";
   const ratio = contrastWithWhite(color);
   const goodContrast = ratio >= 4.5;
   const valid = name.trim() !== "" && goodContrast;
+  const shownBanner = bannerPreview || theme.banner || "";
+  const design = useMemo(
+    () => ({
+      name: name.trim() || store.name,
+      color,
+      logoUrl: shownLogo,
+      theme: { ...theme, banner: shownBanner },
+    }),
+    [name, store.name, color, shownLogo, theme, shownBanner],
+  );
+
+  function set(key, value) {
+    setTheme((t) => ({ ...t, [key]: value }));
+    setSaved(false);
+  }
+
+  async function onPickBanner(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image.");
+      return;
+    }
+    try {
+      setNewBanner(await resizeImage(file, 1600));
+      setError("");
+      setSaved(false);
+    } catch {
+      setError("We couldn’t read that image. Try another one.");
+    }
+  }
+
+  function removeBanner() {
+    setNewBanner(null);
+    set("banner", "");
+  }
 
   function pickColor(hex) {
     setColor(hex);
@@ -99,8 +192,10 @@ export default function AppearanceView({ store, stores, paid }) {
     setSaved(false);
 
     let nextLogo = logoUrl;
+    const nextTheme = { ...theme };
     try {
       if (newLogo) nextLogo = await uploadPhoto(store.id, newLogo);
+      if (newBanner) nextTheme.banner = await uploadPhoto(store.id, newBanner);
       await api(`/stores/${store.id}`, {
         method: "PATCH",
         body: {
@@ -108,6 +203,7 @@ export default function AppearanceView({ store, stores, paid }) {
           brand_color: color,
           logo_url: nextLogo,
           greeting: greeting.trim(),
+          theme: nextTheme,
         },
       });
     } catch (problem) {
@@ -120,6 +216,8 @@ export default function AppearanceView({ store, stores, paid }) {
     setBusy(false);
     setNewLogo(null);
     setLogoUrl(nextLogo);
+    setNewBanner(null);
+    setTheme(nextTheme);
     setSaved(true);
   }
 
@@ -132,7 +230,7 @@ export default function AppearanceView({ store, stores, paid }) {
       >
         <Icon name="back" size={24} />
       </Link>
-      <h1 className={styles.heading}>Store appearance</h1>
+      <h1 className={styles.heading}>Design your store</h1>
     </div>
   );
 
@@ -141,10 +239,11 @@ export default function AppearanceView({ store, stores, paid }) {
       <>
         {topBar}
         <section className={styles.lockCard}>
-          <p className={styles.lockTitle}>Store appearance is a paid feature</p>
+          <p className={styles.lockTitle}>Your own store design is a paid feature</p>
           <p className={styles.lockText}>
-            Put your own logo, store name and brand colour at the top of your
-            store. It is included on every paid plan.
+            Make your store link look like your own website: your name and logo,
+            your colours, a banner, your words and your social pages. It is
+            included on every paid plan.
           </p>
           <Button href="/pricing" size="large" full>
             See plans
@@ -155,8 +254,28 @@ export default function AppearanceView({ store, stores, paid }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={save} noValidate>
-      {topBar}
+    <div className={styles.editor} data-view={view}>
+      <div className={styles.head}>
+        {topBar}
+        <div className={styles.tabs} role="tablist">
+          {[
+            ["design", "Design"],
+            ["preview", "Preview"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              className={view === id ? styles.segmentOn : styles.segment}
+              onClick={() => setView(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <form className={styles.form} onSubmit={save} noValidate>
 
       <label className={styles.editing}>
         <Icon name="store" size={16} />
@@ -181,36 +300,6 @@ export default function AppearanceView({ store, stores, paid }) {
           </select>
         )}
       </label>
-
-      <section className={styles.card}>
-        <p className={styles.small}>Live preview</p>
-        <div className={styles.previewBox}>
-          <div className={styles.previewBar}>
-            <span className={styles.previewLogo} style={{ background: color }}>
-              {shownLogo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={shownLogo} alt="" />
-              ) : (
-                initial
-              )}
-            </span>
-            <span className={styles.previewName}>
-              {name.trim() || "Your store"}
-            </span>
-          </div>
-          <div className={styles.previewControls}>
-            <span
-              className={styles.previewButton}
-              style={{ background: color }}
-            >
-              Add to cart
-            </span>
-            <span className={styles.previewChip} style={{ background: color }}>
-              All
-            </span>
-          </div>
-        </div>
-      </section>
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Store logo</h2>
@@ -331,6 +420,103 @@ export default function AppearanceView({ store, stores, paid }) {
       </section>
 
       <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Layout and style</h2>
+        {CHOICES.map((choice) => (
+          <div key={choice.key} className={styles.choice}>
+            <p className={styles.fieldLabel}>{choice.label}</p>
+            <div
+              className={styles.segments}
+              role="radiogroup"
+              aria-label={choice.label}
+            >
+              {choice.options.map(([value, label]) => {
+                const on = (theme[choice.key] ?? "") === value;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    className={on ? styles.segmentOn : styles.segment}
+                    onClick={() => set(choice.key, value)}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Banner picture</h2>
+        {shownBanner && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shownBanner} alt="Your banner" className={styles.banner} />
+        )}
+        <div className={styles.logoButtons}>
+          <label className={styles.upload}>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className={styles.fileInput}
+              onChange={onPickBanner}
+            />
+            {shownBanner ? "Change banner" : "Upload banner"}
+          </label>
+          <button
+            type="button"
+            className={styles.remove}
+            onClick={removeBanner}
+            disabled={!shownBanner}
+          >
+            Remove
+          </button>
+        </div>
+        <p className={styles.hint}>A wide picture works best.</p>
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Your words</h2>
+        {WORDS.map(([key, label, max, example]) => {
+          const Field = key === "about" ? "textarea" : "input";
+          return (
+            <label key={key} className={styles.choice}>
+              <span className={styles.fieldLabel}>{label}</span>
+              <Field
+                className={key === "about" ? styles.area : styles.input}
+                value={theme[key] ?? ""}
+                maxLength={max}
+                placeholder={example}
+                onChange={(e) => set(key, e.target.value)}
+              />
+            </label>
+          );
+        })}
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Social pages</h2>
+        {SOCIALS.map((social) => (
+          <label key={social.key} className={styles.choice}>
+            <span className={styles.fieldLabel}>{social.label} username</span>
+            <input
+              className={styles.input}
+              value={theme[social.key] ?? ""}
+              maxLength={31}
+              placeholder="yourstore"
+              autoCapitalize="none"
+              spellCheck={false}
+              onChange={(e) =>
+                set(social.key, e.target.value.replace(/[^A-Za-z0-9_.@]/g, ""))
+              }
+            />
+          </label>
+        ))}
+      </section>
+
+      <section className={styles.card}>
         <label htmlFor="appearance-greeting" className={styles.fieldLabel}>
           WhatsApp bot greeting
         </label>
@@ -366,9 +552,9 @@ export default function AppearanceView({ store, stores, paid }) {
           <path d="M12 11v5M12 8h.01" />
         </svg>
         <p>
-          Your Storely dashboard keeps its own look. Only your public store
-          changes. Buyers can switch between light and dark, but they can’t
-          change your colors.
+          Only your public store changes. Buyers can switch between light and
+          dark. Your ratings, reviews and Verified badge always show, so buyers
+          can trust the page.
         </p>
       </div>
 
@@ -379,7 +565,7 @@ export default function AppearanceView({ store, stores, paid }) {
       )}
       {saved && (
         <p className={styles.success} role="status">
-          Saved. Your store now uses this look.
+          Saved. Your store shows the new design within a few seconds.
         </p>
       )}
 
@@ -390,10 +576,18 @@ export default function AppearanceView({ store, stores, paid }) {
         size="large"
         variant="secondary"
         full
-        onClick={() => pickColor(BRAND_GREEN)}
+        onClick={() => {
+          pickColor(BRAND_GREEN);
+          setNewBanner(null);
+          setTheme({});
+        }}
       >
-        Reset to Storely green
+        Reset to the standard design
       </Button>
-    </form>
+      </form>
+      <div className={styles.side}>
+        <StorePreview slug={store.slug} design={design} />
+      </div>
+    </div>
   );
 }

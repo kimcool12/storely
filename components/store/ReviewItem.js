@@ -1,9 +1,15 @@
 import Icon from "@/components/ui/Icon/Icon";
 import Stars from "@/components/buyer/Stars";
+import ReportButton from "@/components/store/ReportButton";
 import { formatDate } from "@/lib/reviews";
 import styles from "./ReviewItem.module.scss";
 
-export default function ReviewItem({ review, storeName, compact = false }) {
+export default function ReviewItem({
+  review,
+  storeName,
+  compact = false,
+  reportable = false,
+}) {
   return (
     <article className={styles.card}>
       <div className={styles.top}>
@@ -47,6 +53,7 @@ export default function ReviewItem({ review, storeName, compact = false }) {
           <p className={styles.replyText}>{review.reply}</p>
         </div>
       )}
+      {reportable && <ReportButton kind="review" id={review.id} />}
     </article>
   );
 }

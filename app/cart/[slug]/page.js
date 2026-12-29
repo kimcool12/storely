@@ -150,6 +150,8 @@ export default function CartPage() {
           name: store.name,
           logoUrl: store.logo_url,
           color: store.brand_color,
+          theme: store.theme,
+          paid: store.paid,
         })
       }
     >

@@ -114,6 +114,7 @@ export default function ReviewsView({
               key={review.id}
               review={review}
               storeName={store.name}
+              reportable
             />
           ))
         )}

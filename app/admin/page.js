@@ -1,104 +1,126 @@
 "use client";
-
-import { useState } from "react";
-import { SCREENS } from "./data";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Logo from "@/components/layout/Logo/Logo";
+import Skeleton from "@/components/ui/Skeleton/Skeleton";
+import { api } from "@/lib/api";
+import { load, useData } from "@/lib/cache";
+import Overview from "./Overview";
+import Table from "./Table";
+import Cards from "./Cards";
+import { SECTIONS } from "./sections";
 import styles from "./admin.module.scss";
 
-export default function AdminPage() {
-  const [name, setName] = useState("Overview");
-  const [search, setSearch] = useState("");
-  const [changed, setChanged] = useState({}); // item -> true once suspended or hidden
-  const [log, setLog] = useState([]);
+// the section is kept in the address (#users) so Back and reload work
+function subscribe(onChange) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+const readHash = () => window.location.hash.slice(1);
 
-  // Sample screens are for your laptop only, never the live site.
-  if (process.env.NODE_ENV === "production") {
-    return <main className={styles.content}>This page isn’t available.</main>;
+export default function AdminPage() {
+  const hash = useSyncExternalStore(subscribe, readHash, () => "");
+  const section = SECTIONS.find((s) => s.id === hash) ?? SECTIONS[0];
+  // a new section starts with an empty search
+  return <Console key={section.id} section={section} />;
+}
+
+function Console({ section }) {
+  const router = useRouter();
+  const [typed, setTyped] = useState("");
+  const [search, setSearch] = useState("");
+  const [problem, setProblem] = useState("");
+
+  useEffect(() => {
+    const wait = setTimeout(() => setSearch(typed.trim()), 250);
+    return () => clearTimeout(wait);
+  }, [typed]);
+
+  const query = search ? `?q=${encodeURIComponent(search)}` : "";
+  const path = `/admin/${section.id}${query}`;
+  const { data, error } = useData(path);
+
+  const loggedOut = error?.status === 401;
+  useEffect(() => {
+    if (loggedOut) router.replace("/login");
+  }, [loggedOut, router]);
+
+  // the API answers "not found" to anyone who is not an admin
+  if (error?.status === 404) {
+    return (
+      <main className={styles.closed}>
+        <h1>This page isn’t available.</h1>
+        <Link href="/dashboard">Back to your dashboard</Link>
+      </main>
+    );
   }
 
-  const screen = SCREENS[name];
-  const rows = (name === "Activity log" ? log : screen.rows).filter((row) =>
-    row.join(" ").toLowerCase().includes(search.toLowerCase()),
-  );
-
-  const open = (next) => {
-    setName(next);
-    setSearch("");
-  };
-
-  const toggle = (item, isOff) => {
-    const action = screen.actions[isOff ? 1 : 0];
-    if (!window.confirm(`${action} “${item}”?`)) return;
-    setChanged({ ...changed, [item]: !isOff });
-    setLog([[new Date().toLocaleString("en-GB"), action, item], ...log]);
-  };
+  async function act(action) {
+    if (action.confirm && !window.confirm(action.confirm)) return;
+    setProblem("");
+    try {
+      await api(action.path, { method: "POST", body: action.body });
+      await load(path);
+    } catch (e) {
+      setProblem(e.message);
+    }
+  }
 
   return (
     <div className={styles.shell}>
-      <nav className={styles.menu}>
-        <strong>Storely Admin</strong>
-        {Object.keys(SCREENS).map((n) => (
-          <button key={n} aria-current={n === name ? "page" : undefined} onClick={() => open(n)}>
-            {n}
-          </button>
+      <nav className={styles.menu} aria-label="Admin">
+        <div className={styles.brand}>
+          <Logo reversed />
+          <span>Admin</span>
+        </div>
+        {SECTIONS.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            aria-current={s.id === section.id ? "page" : undefined}
+          >
+            {s.name}
+          </a>
         ))}
+        <Link href="/dashboard" className={styles.leave}>
+          Leave admin
+        </Link>
       </nav>
 
       <main className={styles.content}>
-        <h1>{name}</h1>
-        <p>Sample data. Nothing here changes the real app.</p>
+        <header className={styles.head}>
+          <div>
+            <h1>{section.name}</h1>
+            <p>{section.about}</p>
+          </div>
+          {section.search && (
+            <input
+              type="search"
+              aria-label={`Search ${section.name}`}
+              placeholder={section.search}
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+            />
+          )}
+        </header>
 
-        {screen.cards && (
-          <dl className={styles.cards}>
-            {screen.cards.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+        {(problem || (error && !loggedOut)) && (
+          <p className={styles.error} role="alert">
+            {problem || error.message}
+          </p>
         )}
 
-        <input
-          type="search"
-          aria-label={`Search ${name}`}
-          placeholder="Search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        <div className={styles.table}>
-          <table>
-            <thead>
-              <tr>
-                {screen.columns.map((c) => (
-                  <th key={c}>{c}</th>
-                ))}
-                {screen.actions && <th>Action</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, i) => {
-                const item = name === "Stores" ? row[0] : row[1];
-                const last = row[row.length - 1];
-                const isOff = changed[item] ?? last === "Suspended";
-                const status = isOff ? (name === "Stores" ? "Suspended" : "Hidden") : name === "Stores" ? "Active" : "Visible";
-                return (
-                  <tr key={i}>
-                    {row.map((cell, j) => (
-                      <td key={j}>{screen.actions && j === row.length - 1 ? status : cell}</td>
-                    ))}
-                    {screen.actions && (
-                      <td>
-                        <button onClick={() => toggle(item, isOff)}>{screen.actions[isOff ? 1 : 0]}</button>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {rows.length === 0 && <p>Nothing to show yet.</p>}
+        {!data ? (
+          <Skeleton />
+        ) : section.id === "overview" ? (
+          <Overview data={data} />
+        ) : (
+          <>
+            {section.cards && <Cards items={section.cards(data)} />}
+            <Table section={section} rows={section.rows(data)} act={act} />
+          </>
+        )}
       </main>
     </div>
   );

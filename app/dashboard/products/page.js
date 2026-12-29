@@ -16,6 +16,7 @@ export default function ProductsPage() {
         price: p.price,
         category: p.category,
         available: p.available,
+        hidden: p.hidden,
         imageUrl: p.image_url,
       })),
     [products.data],
