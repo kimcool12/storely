@@ -12,8 +12,9 @@ export const metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   ),
-  title: "Storely",
-  description: "Shop from sellers you can trust.",
+  title: "Storely: Create Your Online Store, No Website Needed",
+  description:
+    "Put your products on one link and share it anywhere. A simple online store for any business without a website.",
 };
 
 export default function RootLayout({ children }) {
