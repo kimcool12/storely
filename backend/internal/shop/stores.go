@@ -33,6 +33,7 @@ type Store struct {
 	Greeting    string `json:"greeting"`
 	Active      bool   `json:"active"` // false when the plan has no room for it
 	Paid        bool   `json:"paid"`
+	Plan        string `json:"plan"`
 	Theme       Theme  `json:"theme"`
 	Suspended   bool   `json:"suspended"` // switched off by Storely
 	// how many of its products the plan shows; 0 means all
@@ -54,6 +55,7 @@ func scanStore(row pgx.CollectableRow) (Store, error) {
 	p := Plans[planName]
 	s.Active = !s.Suspended && (p.Stores == 0 || older < p.Stores)
 	s.Paid = planName != "free"
+	s.Plan = planName
 	s.ProductLimit = p.Products
 	return s, err
 }
@@ -84,6 +86,10 @@ func (s *Shop) Public(ctx context.Context, slug string) (*Store, error) {
 	st := &list[0]
 	if !st.Paid {
 		st.BrandColor, st.LogoURL, st.Greeting, st.Theme = "", "", "", Theme{}
+	}
+	if st.Plan != "business" {
+		// kept for when they upgrade again, but not shown
+		st.Theme = st.Theme.withoutBuilder()
 	}
 	return st, nil
 }
@@ -180,6 +186,9 @@ func (in StoreInput) values(s *Shop, st *Store) (map[string]any, error) {
 			if err != nil {
 				return nil, err
 			}
+			if st.Plan != "business" && !theme.sameBuilder(st.Theme) {
+				return nil, fail(http.StatusPaymentRequired, "plan", "The website builder needs the Business plan.")
+			}
 			out["theme"] = theme
 		}
 		if c := in.BrandColor; c != nil {
@@ -270,8 +279,13 @@ func (s *Shop) UpdateStore(ctx context.Context, userID, storeID string, in Store
 	if l, ok := v["logo_url"]; ok && l != st.LogoURL {
 		replaced = append(replaced, st.LogoURL)
 	}
-	if t, ok := v["theme"].(Theme); ok && t.Banner != st.Theme.Banner {
-		replaced = append(replaced, st.Theme.Banner)
+	if t, ok := v["theme"].(Theme); ok {
+		kept := t.pictures()
+		for _, old := range st.Theme.pictures() {
+			if !slices.Contains(kept, old) {
+				replaced = append(replaced, old)
+			}
+		}
 	}
 	return replaced, nil
 }
