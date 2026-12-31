@@ -5,8 +5,8 @@ import styles from "./Plans.module.scss";
 
 const plans = [
   ["free", "1 store, up to 10 products"],
-  ["pro", "3 stores, unlimited products, your own branding"],
-  ["business", "Unlimited stores and products"],
+  ["pro", "3 stores, unlimited products, a website in your own name and colours"],
+  ["business", "Unlimited stores, the website builder and your own loading screen"],
 ];
 
 export default function Plans() {
