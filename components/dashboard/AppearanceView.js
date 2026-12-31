@@ -107,8 +107,9 @@ export default function AppearanceView({ store, stores, paid }) {
       color,
       logoUrl: shownLogo,
       theme: { ...theme, banner: shownBanner },
+      plan: store.plan,
     }),
-    [name, store.name, color, shownLogo, theme, shownBanner],
+    [name, store.name, store.plan, color, shownLogo, theme, shownBanner],
   );
 
   function set(key, value) {
@@ -300,6 +301,17 @@ export default function AppearanceView({ store, stores, paid }) {
           </select>
         )}
       </label>
+
+      <Link
+        href={`/dashboard/profile/store/${store.slug}/builder`}
+        className={styles.editing}
+      >
+        <Icon name="store" size={16} />
+        <span className={styles.editingText}>
+          Website builder: pages and loading screen
+        </span>
+        <Icon name="chev" size={16} />
+      </Link>
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Store logo</h2>
@@ -579,7 +591,12 @@ export default function AppearanceView({ store, stores, paid }) {
         onClick={() => {
           pickColor(BRAND_GREEN);
           setNewBanner(null);
-          setTheme({});
+          // the pages built in the website builder stay
+          setTheme(({ sections, header, loader }) => ({
+            sections,
+            header,
+            loader,
+          }));
         }}
       >
         Reset to the standard design

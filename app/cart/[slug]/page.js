@@ -11,6 +11,7 @@ import { useParams, useRouter } from "next/navigation";
 import Button from "@/components/ui/Button/Button";
 import BrandShell from "@/components/brand/BrandShell";
 import { toBrand } from "@/lib/storeBrand";
+import { RememberedLoading } from "@/components/loader/LoaderBrand";
 
 const paymentOptions = [
   {
@@ -141,6 +142,8 @@ export default function CartPage() {
     router.push(`/order/${orderRef}/sent`);
   }
 
+  if (!store && !orderError) return <RememberedLoading slug={slug} />;
+
   return (
     <BrandShell
       brand={
@@ -151,7 +154,9 @@ export default function CartPage() {
           logoUrl: store.logo_url,
           color: store.brand_color,
           theme: store.theme,
-          paid: store.paid,
+          plan: store.plan,
+          city: store.city,
+          whatsappNumber: store.whatsapp_number,
         })
       }
     >
@@ -191,7 +196,12 @@ export default function CartPage() {
           ) : (
             cart.map((item) => (
               <div key={item.id} className={styles.item}>
-                <div className={styles.thumb} />
+                <div className={styles.thumb}>
+                  {item.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.image_url} alt="" />
+                  )}
+                </div>
                 <div className={styles.info}>
                   <p className={styles.name}>{item.name}</p>
                   <div className={styles.stepper}>

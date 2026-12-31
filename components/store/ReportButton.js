@@ -33,7 +33,7 @@ export default function ReportButton({ kind, id }) {
   if (state === "sent") {
     return (
       <p className={styles.thanks} role="status">
-        Thank you. Storely will look at it.
+        Thank you. We’ll look at it.
       </p>
     );
   }

@@ -196,3 +196,48 @@
     }
   }
 }
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px max(16px, calc((100% - 1000px) / 2)) 40px;
+
+  h2 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 26px;
+    color: $text;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 14px 10px;
+    border-bottom: 1px solid $border;
+    text-align: center;
+    color: $text;
+  }
+
+  thead th {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  th:first-child {
+    text-align: left;
+    font-weight: 500;
+  }
+}
+
+.scroll {
+  overflow-x: auto;
+  padding: 0 8px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+}

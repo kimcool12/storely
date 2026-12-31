@@ -43,19 +43,102 @@
   }
 }
 
+.storely {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: $dark;
+  font-size: 13px;
+
+  a {
+    color: #6ee7b0;
+    font-weight: 600;
+  }
+}
+
+.storely .storelyMark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// ---- the foot of the website ----
 .footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 16px 16px 104px; // clear of the floating cart bar
+  gap: 24px;
+  margin-top: 48px;
+  padding: 40px 16px 104px; // clear of the floating cart bar
+  background: color-mix(in srgb, var(--brand, #0b7a4b) 20%, #0a0d0c);
+  color: #c9d1ce;
+  font-size: 14px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  width: min(100%, 1132px);
+
+  nav,
+  div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  a {
+    color: #c9d1ce;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+}
+
+.columns .about {
+  grid-column: 1 / -1;
+}
+
+.footName {
+  color: #fff;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.footHead {
+  color: #fff;
+  font-weight: 600;
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 1132px);
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.made {
+  font-size: 12px;
+  color: #c9d1ce;
 }
 
 .display,
 .option {
-  background: $card;
-  color: $text;
-  border: 1px solid $border;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -63,7 +146,10 @@
 }
 
 .display {
-  padding: 8px 16px;
+  padding: 6px 14px;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: $radius-pill;
 }
 
@@ -78,12 +164,24 @@
   display: flex;
   justify-content: space-between;
   padding: 12px 14px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
   border-radius: $radius-control;
 }
 
-.made {
-  font-size: 12px;
-  color: $secondary-text;
+@media (min-width: 800px) {
+  .footer {
+    padding-inline: 24px;
+  }
+
+  .columns {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .columns .about {
+    grid-column: auto;
+  }
 }
 
 // ---- what a paid store can change ----
@@ -125,22 +223,3 @@
   text-align: center;
 }
 
-.socials {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 18px;
-  list-style: none;
-
-  a {
-    color: $accent-text;
-    font-size: 14px;
-    font-weight: 600;
-  }
-}
-
-.note {
-  font-size: 13px;
-  color: $secondary-text;
-  text-align: center;
-}

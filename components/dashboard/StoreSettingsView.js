@@ -292,6 +292,21 @@ export default function StoreSettingsView({
           {plan === "free" && <span className={styles.proPill}>Paid plan</span>}
           <Icon name="chev" size={18} />
         </Link>
+        <Link
+          href={`/dashboard/profile/store/${store.slug}/builder`}
+          className={styles.appearance}
+        >
+          <span className={styles.appearanceText}>
+            <span className={styles.appearanceTitle}>Website builder</span>
+            <span className={styles.appearanceSub}>
+              Build your pages and loading screen
+            </span>
+          </span>
+          {plan !== "business" && (
+            <span className={styles.proPill}>Business</span>
+          )}
+          <Icon name="chev" size={18} />
+        </Link>
         <button type="button" className={styles.quickButton} onClick={copyLink}>
           <Icon name="link" size={18} />
           {copied ? "Copied" : "Copy link"}

@@ -41,13 +41,27 @@
 
 .head {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
+}
+
+.search {
+  width: min(100%, 280px);
+  padding: 10px 16px;
+  background: $card;
+  color: $text;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  font-family: inherit;
+  font-size: 14px;
 }
 
 .heading {
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
   color: $text;
 }
 

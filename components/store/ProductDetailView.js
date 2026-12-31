@@ -19,7 +19,7 @@ export default function ProductDetailView({ product, store }) {
 
   const askLink = buildWhatsAppLink(
     store.whatsappNumber,
-    `Hello ${store.name}! I'm interested in ${product.name} (${formatPrice(product.price)}) on Storely.`,
+    `Hello ${store.name}! I'm interested in ${product.name} (${formatPrice(product.price)}).`,
   );
 
   function add() {

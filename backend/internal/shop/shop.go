@@ -45,8 +45,8 @@ type plan struct {
 
 var Plans = map[string]plan{
 	"free":     {0, 1, 10},
-	"pro":      {3000, 3, 0},
-	"business": {5000, 0, 0},
+	"pro":      {10000, 3, 0},
+	"business": {15000, 0, 0},
 }
 
 type Shop struct {

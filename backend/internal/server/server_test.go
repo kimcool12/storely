@@ -258,7 +258,7 @@ func TestBachsPayment(t *testing.T) {
 
 	seller.do("POST", "/api/billing/checkout", `{"plan":"free","months":1}`, 400)
 	got := seller.do("POST", "/api/billing/checkout", `{"plan":"pro","months":2}`, 200)
-	if got["checkout_url"] != "https://pay.example/chk_1" || asked["pricing"].(map[string]any)["amount"] != "6000.00" {
+	if got["checkout_url"] != "https://pay.example/chk_1" || asked["pricing"].(map[string]any)["amount"] != "20000.00" {
 		t.Fatal(got, asked)
 	}
 
@@ -279,14 +279,14 @@ func TestBachsPayment(t *testing.T) {
 	}
 	plan := func() string { return seller.do("GET", "/api/me", "", 200)["user"].(map[string]any)["plan"].(string) }
 
-	hook(paid("6000.00"), "wrong", time.Now(), 400)
-	hook(paid("6000.00"), "whsec", time.Now().Add(-time.Hour), 400) // replayed
+	hook(paid("20000.00"), "wrong", time.Now(), 400)
+	hook(paid("20000.00"), "whsec", time.Now().Add(-time.Hour), 400) // replayed
 	hook(paid("100.00"), "whsec", time.Now(), 200)                  // underpaid
 	if plan() != "free" {
 		t.Fatal("plan given without proper payment")
 	}
-	hook(paid("6000.00"), "whsec", time.Now(), 200)
-	hook(paid("6000.00"), "whsec", time.Now(), 200) // delivered twice
+	hook(paid("20000.00"), "whsec", time.Now(), 200)
+	hook(paid("20000.00"), "whsec", time.Now(), 200) // delivered twice
 	var days float64
 	if err := sh.DB.QueryRow(context.Background(),
 		`select extract(epoch from plan_expires_at - now())/86400 from users`).Scan(&days); err != nil {

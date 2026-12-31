@@ -504,6 +504,17 @@ func (s *Server) api(route func(string, http.HandlerFunc)) {
 
 	// ---- buyers ----
 	route("GET /api/public/stores/{slug}", s.publicStore)
+	// just enough to draw the store's loading screen before the page is ready
+	route("GET /api/public/stores/{slug}/brand", s.json(func(w http.ResponseWriter, r *http.Request) (any, error) {
+		st, err := sh.Public(r.Context(), r.PathValue("slug"))
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"name": st.Name, "slug": st.Slug, "plan": st.Plan, "logo_url": st.LogoURL,
+			"brand_color": st.BrandColor, "loader": st.Theme.Loader,
+		}, nil
+	}))
 	route("POST /api/public/stores/{slug}/orders", s.json(func(w http.ResponseWriter, r *http.Request) (any, error) {
 		in, err := decode[shop.NewOrder](r)
 		if err != nil {
