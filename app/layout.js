@@ -9,6 +9,8 @@ const inter = Inter({
 });
 
 export const metadata = {
+  // set here rather than as a file, so a store's own preview can replace it
+  openGraph: { images: ["/share.png"] },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://storely.digital",
   ),
