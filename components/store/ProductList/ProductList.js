@@ -6,9 +6,17 @@ import { formatPrice } from "@/lib/formatPrice";
 import ProductCard from "../ProductCard/ProductCard";
 import styles from "./ProductList.module.scss";
 
-export default function ProductList({ products, storeSlug, layout }) {
+// The catalogue with search and categories; `bare` is a hand-picked few.
+export default function ProductList({
+  products,
+  storeSlug,
+  layout,
+  title,
+  bare = false,
+}) {
   const list = layout === "list";
   const [active, setActive] = useState("All");
+  const [query, setQuery] = useState("");
   const { addToCart, updateQty, removeFromCart, getQty, getTotal, getCount } =
     useCart();
 
@@ -19,13 +27,30 @@ export default function ProductList({ products, storeSlug, layout }) {
     "All",
     ...new Set(products.map((product) => product.category)),
   ];
-  const visibleProducts =
-    active === "All"
-      ? products
-      : products.filter((product) => product.category === active);
+  const wanted = query.trim().toLowerCase();
+  const visibleProducts = products.filter(
+    (product) =>
+      (active === "All" || product.category === active) &&
+      product.name.toLowerCase().includes(wanted),
+  );
 
   return (
     <>
+      <div className={styles.head}>
+        <h2 className={styles.heading}>{title || "Products"}</h2>
+        {!bare && (
+          <input
+            type="search"
+            className={styles.search}
+            placeholder="Search products"
+            aria-label="Search products"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        )}
+      </div>
+
+      {!bare && categories.length > 2 && (
       <div className={styles.chips} role="radiogroup" aria-label="Categories">
         {categories.map((category) => (
           <button
@@ -41,13 +66,11 @@ export default function ProductList({ products, storeSlug, layout }) {
         ))}
       </div>
 
-      <div className={styles.head}>
-        <h2 className={styles.heading}>Products</h2>
-        <p className={styles.count}>
-          {visibleProducts.length}{" "}
-          {visibleProducts.length === 1 ? "item" : "items"}
-        </p>
-      </div>
+      )}
+
+      {visibleProducts.length === 0 && (
+        <p className={styles.count}>Nothing matches your search.</p>
+      )}
 
       <div className={`${styles.grid} ${list ? styles.list : ""}`}>
         {visibleProducts.map((product) => (
@@ -71,7 +94,7 @@ export default function ProductList({ products, storeSlug, layout }) {
         ))}
       </div>
 
-      {count > 0 && (
+      {!bare && count > 0 && (
         <div className={styles.cartBar}>
           <div className={styles.cartText}>
             <span className={styles.cartDetail}>

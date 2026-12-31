@@ -63,7 +63,9 @@ export default function StorefrontLive({ store }) {
           logoUrl: draft.logoUrl,
           color: draft.color,
           theme: draft.theme,
-          paid: true,
+          plan: draft.plan,
+          city: store.brand.city,
+          whatsappNumber: store.brand.whatsappNumber,
         }),
       }
     : store;

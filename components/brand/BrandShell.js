@@ -7,7 +7,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
-import { SOCIALS } from "@/lib/storeBrand";
+import { SOCIALS, navFor } from "@/lib/storeBrand";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
+import SiteHeader from "./SiteHeader";
 import { classic, friendly } from "./fonts";
 import styles from "./BrandShell.module.scss";
 
@@ -85,40 +87,83 @@ export default function BrandShell({ brand, preview = false, children }) {
         data-font={theme.font}
         style={{ "--brand": brand?.color }}
       >
+        {/* free stores sit under Storely, and say so at the top */}
+        {brand && !brand.paid && !preview && (
+          <div className={styles.storely}>
+            <Link href="/" className={styles.storelyMark}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/logo-mark-reversed.svg" alt="" />
+              Storely
+            </Link>
+            <Link href="/signup">Create your own store</Link>
+          </div>
+        )}
+
         {theme.announcement && (
           <p className={styles.announcement}>{theme.announcement}</p>
         )}
 
+        {brand && <SiteHeader brand={brand} />}
+
         {children}
 
         <footer className={styles.footer}>
-          {socials.length > 0 && (
-            <ul className={styles.socials}>
-              {socials.map((s) => (
-                <li key={s.key}>
+          {brand && (
+            <div className={styles.columns}>
+              <div className={styles.about}>
+                <p className={styles.footName}>{brand.name}</p>
+                {theme.footer_note && <p>{theme.footer_note}</p>}
+                {brand.city && <p>{brand.city}</p>}
+              </div>
+              <nav aria-label="Footer">
+                <p className={styles.footHead}>Explore</p>
+                {navFor(brand).map((link) => (
+                  <Link key={link.href} href={link.href}>
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+              <div>
+                <p className={styles.footHead}>Contact</p>
+                {brand.whatsappNumber && (
                   <a
-                    href={s.url + theme[s.key]}
+                    href={buildWhatsAppLink(
+                      brand.whatsappNumber,
+                      `Hello ${brand.name}!`,
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {s.label}
+                    WhatsApp
                   </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          {theme.footer_note && (
-            <p className={styles.note}>{theme.footer_note}</p>
+                )}
+                {socials.map((social) => (
+                  <a
+                    key={social.key}
+                    href={social.url + theme[social.key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {social.label}
+                  </a>
+                ))}
+              </div>
+            </div>
           )}
 
-          <button
-            type="button"
-            className={styles.display}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            Display
-          </button>
+          <div className={styles.base}>
+            <Link href="/" className={styles.made}>
+              {brand?.paid ? "Powered by Storely" : "Created with Storely"}
+            </Link>
+            <button
+              type="button"
+              className={styles.display}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              Display
+            </button>
+          </div>
 
           {open && (
             <div
@@ -141,10 +186,6 @@ export default function BrandShell({ brand, preview = false, children }) {
               ))}
             </div>
           )}
-
-          <Link href="/" className={styles.made}>
-            {brand?.paid ? "Powered by Storely" : "Created with Storely"}
-          </Link>
         </footer>
       </div>
     </BrandContext.Provider>

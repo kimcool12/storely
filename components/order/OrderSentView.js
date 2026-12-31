@@ -22,7 +22,7 @@ export default function OrderSentView({ refCode, order }) {
     } catch {}
 
     if (!link) {
-      const message = `Hello ${order.store.name}! I placed Order #${order.number} on Storely.`;
+      const message = `Hello ${order.store.name}! I placed Order #${order.number}.`;
       link = buildWhatsAppLink(order.store.whatsapp_number, message);
     }
 

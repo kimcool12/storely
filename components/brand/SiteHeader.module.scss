@@ -1,0 +1,107 @@
+@use "../../styles/variables" as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, $card 92%, transparent);
+  border-bottom: 1px solid $border;
+  backdrop-filter: blur(10px);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "mark cart"
+    "nav nav";
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+.mark {
+  grid-area: mark;
+  display: flex;
+  min-width: 0;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  a {
+    color: $secondary-text;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    &:hover {
+      color: $text;
+    }
+  }
+}
+
+.cart {
+  grid-area: cart;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-control;
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  padding: 1px 5px;
+  background: $accent;
+  color: $text-on-accent;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (min-width: 800px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "mark nav cart";
+    padding: 14px 24px;
+  }
+
+  .nav {
+    gap: 28px;
+  }
+
+  .cart {
+    justify-self: end;
+  }
+
+  .header[data-align="center"] .inner {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-areas:
+      ". mark cart"
+      "nav nav nav";
+  }
+
+  .header[data-align="center"] .mark,
+  .header[data-align="center"] .nav {
+    justify-content: center;
+  }
+}
+
+.header[data-align="center"] .mark {
+  @media (max-width: 799px) {
+    justify-content: flex-start;
+  }
+}

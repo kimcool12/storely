@@ -3,7 +3,7 @@ import Logo from "@/components/layout/Logo/Logo";
 import styles from "./BrandMark.module.scss";
 
 export default function BrandMark({ brand }) {
-  if (!brand?.custom) return <Logo />;
+  if (!brand) return <Logo />;
 
   return (
     <Link href={`/store/${brand.slug}`} className={styles.mark}>
