@@ -4,7 +4,7 @@ import styles from "./Footer.module.scss";
 
 // Fill these in. A link left empty is not shown.
 // WhatsApp number: international format, digits only, e.g. 2348030000000
-const WHATSAPP_NUMBER = "09101842594 ";
+const WHATSAPP_NUMBER = "2349101842594 ";
 const WHATSAPP_CHANNEL =
   " https://whatsapp.com/channel/0029VbEJ2XQ3wtb4S7HBfB3M";
 const LINKEDIN = "https://www.linkedin.com/company/withstorely/";
